@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import type { Component } from 'vue'
 import type {
   CreateHealthWorkerInput,
   UpdateHealthWorkerInput,
@@ -31,7 +30,7 @@ const sections = [
   { number: 2, title: 'Kredensial Medis & Izin Praktek', hint: 'Nomor STR/SIP, spesialisasi, dan jadwal jaga klinis.' },
   { number: 3, title: 'Kontak & Alamat Domisili', hint: 'Kontak aktif untuk penugasan dan notifikasi darurat.' },
   { number: 4, title: 'Akun Sistem & Hak Akses', hint: 'Kredensial login modul monitoring klinik.' },
-] as { number: number, title: string, hint: string, icon?: Component }[]
+]
 
 const roleOptions = [
   { value: 'spesialis', label: 'Dokter Gigi Spesialis' },
@@ -145,7 +144,7 @@ const onSubmit = handleSubmit((values) => {
 
 <template>
   <Dialog v-model:open="open">
-    <DialogContent class="max-w-[70vw] min-w-[35vw] gap-0 overflow-hidden rounded-xl p-0">
+    <DialogContent class="gap-0 overflow-hidden rounded-xl p-0 sm:max-w-4xl">
       <div
         class="flex items-center gap-space-md border-b border-border-subtle bg-primary-surface px-space-xl py-space-lg">
         <span class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground">
@@ -161,15 +160,17 @@ const onSubmit = handleSubmit((values) => {
         </div>
       </div>
 
-      <form class="flex max-h-[65vh] flex-col gap-space-lg overflow-y-auto px-space-xl py-space-lg" @submit="onSubmit">
+      <form class="flex max-h-[68vh] flex-col gap-space-lg overflow-y-auto px-space-xl py-space-lg" @submit="onSubmit">
         <section v-for="section in sections" :key="section.number" class="flex flex-col gap-space-md">
-          <div class="flex items-center gap-space-sm border-b border-border-subtle pb-2">
+          <div class="flex items-start gap-space-sm border-b border-border-subtle pb-2">
             <span
-              class="flex size-6 items-center justify-center rounded-full bg-primary font-label-sm text-label-sm text-primary-foreground">
+              class="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-primary font-label-sm text-label-sm text-primary-foreground">
               {{ section.number }}
             </span>
             <div class="flex flex-col">
-              <h3 class="font-headline-sm text-headline-sm text-text-primary">{{ section.title }}</h3>
+              <h3 class="font-label-md text-label-md font-bold uppercase tracking-wider text-text-primary">
+                {{ section.title }}
+              </h3>
               <p class="font-caption text-caption text-text-muted">{{ section.hint }}</p>
             </div>
           </div>
@@ -427,11 +428,11 @@ const onSubmit = handleSubmit((values) => {
           <Button type="button" variant="outline" class="font-label-md text-label-md" @click="open = false">
             Batal
           </Button>
-          <Button type="submit" class="flex items-center text-white gap-2 font-label-md text-label-md"
+          <Button type="submit" class="flex items-center gap-2 rounded-lg font-label-md text-label-md"
             :disabled="isPending">
             <Check v-if="!isPending" class="size-4" aria-hidden="true" />
             <Save v-else class="size-4 animate-spin" aria-hidden="true" />
-            {{ isEdit ? 'Simpan Perubahan' : 'Simpan Petugas' }}
+            {{ isPending ? 'Menyimpan...' : isEdit ? 'Simpan Perubahan' : 'Simpan Petugas' }}
           </Button>
         </div>
       </form>

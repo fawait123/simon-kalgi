@@ -2,7 +2,7 @@
 import type { CreatePatientInput, UpdatePatientInput } from '~~/shared/schemas/patient.schema'
 import type { PatientDto } from '~~/shared/types/patient'
 import { toTypedSchema } from '@vee-validate/zod'
-import { ChevronDown, Info, KeyRound, Pencil, Save, UserPlus } from 'lucide-vue-next'
+import { Check, HeartPulse, Info, KeyRound, MapPin, Pencil, Save, UserRound, UserPlus } from 'lucide-vue-next'
 import { useForm } from 'vee-validate'
 import { createPatientSchema, updatePatientSchema } from '~~/shared/schemas/patient.schema'
 import { DEFAULT_PORTAL_PASSWORD } from '~~/shared/types/patient'
@@ -27,10 +27,10 @@ const nextRecordNo = computed(() => nextRecordNoQuery.data.value?.data.medicalRe
 const bloodTypeOptions = ['A', 'B', 'AB', 'O']
 
 const sections = [
-  { key: 'identity', title: 'A. Data Pribadi Pasien', icon: UserPlus },
-  { key: 'contact', title: 'B. Kontak & Domisili', icon: UserPlus },
+  { key: 'identity', title: 'A. Data Pribadi Pasien', icon: UserRound },
+  { key: 'contact', title: 'B. Kontak & Domisili', icon: MapPin },
   { key: 'portal', title: 'C. Akun Akses Portal Pasien', icon: KeyRound },
-  { key: 'medical', title: 'D. Riwayat Medis Khusus', icon: Info },
+  { key: 'medical', title: 'D. Riwayat Medis Khusus', icon: HeartPulse },
 ] as const
 
 function toDateInput(value?: string | Date | null) {
@@ -105,10 +105,10 @@ const onSubmit = handleSubmit((values) => {
 
 <template>
   <Dialog v-model:open="open">
-    <DialogContent class="max-w-[70vw] min-w-[35vw] gap-0 overflow-hidden rounded-xl p-0">
+    <DialogContent class="gap-0 overflow-hidden rounded-xl p-0 sm:max-w-4xl">
       <div
-        class="flex items-center gap-space-md border-b border-border-subtle bg-primary-surface/50 px-space-xl py-space-lg">
-        <span class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary-surface text-primary">
+        class="flex items-center gap-space-md border-b border-border-subtle bg-primary-surface px-space-xl py-space-lg">
+        <span class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground">
           <Pencil v-if="isEdit" class="size-5" aria-hidden="true" />
           <UserPlus v-else class="size-5" aria-hidden="true" />
         </span>
@@ -130,7 +130,7 @@ const onSubmit = handleSubmit((values) => {
         </div>
       </div>
 
-      <form class="flex max-h-[65vh] flex-col gap-space-lg overflow-y-auto px-space-xl py-space-lg" @submit="onSubmit">
+      <form class="flex max-h-[68vh] flex-col gap-space-lg overflow-y-auto px-space-xl py-space-lg" @submit="onSubmit">
         <section v-for="section in sections" v-show="section.key !== 'portal' || !isEdit" :key="section.key"
           class="flex flex-col gap-space-md">
           <div class="flex items-center gap-space-sm border-b border-border-subtle pb-2"
@@ -147,9 +147,9 @@ const onSubmit = handleSubmit((values) => {
           </div>
 
           <template v-if="section.key === 'identity'">
-            <div class="grid grid-cols-1 gap-space-md md:grid-cols-2">
+            <div class="grid grid-cols-1 gap-space-md sm:grid-cols-2">
               <FormField v-slot="{ componentField }" name="fullName">
-                <FormItem class="flex flex-col gap-1.5">
+                <FormItem class="flex flex-col gap-1.5 sm:col-span-2">
                   <FormLabel class="font-label-md text-label-md">Nama Lengkap Pasien</FormLabel>
                   <FormControl>
                     <Input v-bind="componentField" autocomplete="off" class="h-10 rounded-lg"
@@ -170,40 +170,38 @@ const onSubmit = handleSubmit((values) => {
                 </FormItem>
               </FormField>
 
-              <div class="grid grid-cols-2 gap-space-sm">
-                <FormField v-slot="{ componentField }" name="birthDate">
-                  <FormItem class="flex flex-col gap-1.5">
-                    <FormLabel class="font-label-md text-label-md">Tanggal Lahir</FormLabel>
-                    <FormControl>
-                      <Input v-bind="componentField" type="date" autocomplete="off" class="h-10 rounded-lg" />
-                    </FormControl>
-                    <FormMessage class="font-caption text-caption" />
-                  </FormItem>
-                </FormField>
+              <FormField v-slot="{ componentField }" name="birthDate">
+                <FormItem class="flex flex-col gap-1.5">
+                  <FormLabel class="font-label-md text-label-md">Tanggal Lahir</FormLabel>
+                  <FormControl>
+                    <Input v-bind="componentField" type="date" autocomplete="off" class="h-10 rounded-lg" />
+                  </FormControl>
+                  <FormMessage class="font-caption text-caption" />
+                </FormItem>
+              </FormField>
 
-                <FormField v-slot="{ componentField, errorMessage }" name="bloodType">
-                  <FormItem class="flex flex-col gap-1.5">
-                    <Label for="patient-blood-type"
-                      :class="['font-label-md text-label-md', errorMessage ? 'text-destructive' : '']">
-                      Golongan Darah
-                    </Label>
-                    <FormControl>
-                      <Select v-bind="componentField">
-                        <SelectTrigger id="patient-blood-type" class="h-10 rounded-lg bg-background font-body-sm">
-                          <SelectValue placeholder="- Pilih -" />
-                          <ChevronDown class="size-4 text-text-muted" aria-hidden="true" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem v-for="option in bloodTypeOptions" :key="option" :value="option">
-                            {{ option }}
-                          </SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </FormControl>
-                    <FormMessage class="font-caption text-caption" />
-                  </FormItem>
-                </FormField>
-              </div>
+              <FormField v-slot="{ componentField, errorMessage }" name="bloodType">
+                <FormItem class="flex flex-col gap-1.5">
+                  <Label for="patient-blood-type"
+                    :class="['font-label-md text-label-md', errorMessage ? 'text-destructive' : '']">
+                    Golongan Darah <span class="text-text-muted">(opsional)</span>
+                  </Label>
+                  <FormControl>
+                    <Select v-bind="componentField">
+                      <SelectTrigger id="patient-blood-type" :aria-invalid="Boolean(errorMessage)"
+                        class="h-10 rounded-lg bg-background font-body-sm">
+                        <SelectValue placeholder="- Pilih -" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem v-for="option in bloodTypeOptions" :key="option" :value="option">
+                          {{ option }}
+                        </SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </FormControl>
+                  <FormMessage class="font-caption text-caption" />
+                </FormItem>
+              </FormField>
 
               <FormField v-slot="{ componentField, errorMessage }" name="gender">
                 <FormItem class="flex flex-col gap-1.5">
@@ -213,7 +211,7 @@ const onSubmit = handleSubmit((values) => {
                   </span>
                   <FormControl>
                     <RadioGroup v-bind="componentField" aria-labelledby="patient-gender-label"
-                      class="flex h-10 items-center gap-space-md">
+                      class="flex min-h-10 items-center gap-space-md">
                       <label class="flex items-center gap-2 font-body-sm">
                         <RadioGroupItem value="L" class="border-strong text-primary" />
                         Laki-laki
@@ -323,7 +321,8 @@ const onSubmit = handleSubmit((values) => {
             Batal
           </Button>
           <Button type="submit" :disabled="isPending" class="gap-1.5 rounded-lg font-label-md text-label-md">
-            <Save class="size-[18px]" aria-hidden="true" />
+            <Check v-if="!isPending" class="size-[18px]" aria-hidden="true" />
+            <Save v-else class="size-[18px] animate-spin" aria-hidden="true" />
             {{ isPending ? 'Menyimpan...' : isEdit ? 'Simpan Perubahan' : 'Simpan Data Pasien' }}
           </Button>
         </div>
