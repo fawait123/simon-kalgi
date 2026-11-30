@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { PatientExamSessionDto } from '~~/shared/types/patient-record'
-import { ohisBadgeClass, ohisCategoryLabel } from '~~/shared/types/patient'
+import { calculusBadgeClass, calculusCategoryLabel } from '~~/shared/types/patient'
 import { Info, RotateCcw, Stethoscope } from 'lucide-vue-next'
 import { formatDateId } from '~/lib/format'
 
@@ -72,13 +72,13 @@ type="button" variant="outline" size="sm" class="mt-1 flex items-center gap-1.5 
             </span>
             <span
 class="rounded border px-1.5 py-0.5 font-caption text-caption font-semibold"
-              :class="ohisBadgeClass[item.ohisCategory]">
-              {{ ohisCategoryLabel[item.ohisCategory] }}
+              :class="calculusBadgeClass[item.calculusCategory]">
+              {{ calculusCategoryLabel[item.calculusCategory] }}
             </span>
           </span>
           <span class="font-caption text-caption text-text-secondary">{{ item.examinerName }}</span>
           <span class="font-caption text-caption text-text-muted">
-            OHI-S {{ item.ohisScore.toFixed(2) }}
+            CI-S {{ item.calculusIndex.toFixed(2) }}
           </span>
           <span class="truncate font-body-sm text-body-sm text-text-secondary">
             {{ item.chiefComplaint }}

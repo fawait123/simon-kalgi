@@ -22,7 +22,7 @@ const careMonitoringSelect = {
   programName: true,
   doctorNote: true,
   validatedByClinician: true,
-  baselineOhisScore: true,
+  baselineCalculusIndex: true,
   updatedAt: true,
 } satisfies Prisma.PatientMonitoringSelect
 
@@ -31,8 +31,7 @@ export const portalPatientSelect = {
   id: true,
   medicalRecordNo: true,
   fullName: true,
-  ohisScore: true,
-  ohisCategory: true,
+  calculusIndex: true,
   nextVisitClinician: true,
   monitoring: { select: careMonitoringSelect },
 } satisfies Prisma.PatientSelect

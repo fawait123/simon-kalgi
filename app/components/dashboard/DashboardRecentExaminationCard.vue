@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { OhisCategory } from '@prisma/client'
+import type { CalculusCategory } from '~~/shared/schemas/patient.schema'
 import type { ExaminationListItem } from '~~/shared/types/examination'
 import {
   ArrowRight,
@@ -28,10 +28,11 @@ const emits = defineEmits<{ retry: [], 'apply-filter': [] }>()
 
 const search = defineModel<string>('search', { default: '' })
 
-const shortCategoryLabel: Record<OhisCategory, string> = {
-  baik: 'Baik',
+const shortCategoryLabel: Record<CalculusCategory, string> = {
+  bebas: 'Bebas',
+  ringan: 'Ringan',
   sedang: 'Sedang',
-  buruk: 'Buruk',
+  berat: 'Berat',
 }
 
 function ageText(row: ExaminationListItem) {
@@ -46,7 +47,7 @@ function ageText(row: ExaminationListItem) {
     <div class="flex flex-wrap items-start justify-between gap-space-sm">
       <div>
         <h2 class="text-headline-sm text-text-primary">Pemeriksaan Terbaru</h2>
-        <p class="text-caption text-text-muted">Hasil evaluasi debris &amp; kalkulus gigi terkini</p>
+        <p class="text-caption text-text-muted">Skor kalkulus (CI-S) &amp; status tindak lanjut terkini</p>
       </div>
 
       <form class="flex items-center gap-2" role="search" @submit.prevent="emits('apply-filter')">
@@ -94,9 +95,7 @@ id="dashboard-rm-filter" v-model="search" type="search" placeholder="Filter no R
               <TableHead class="text-table-header font-semibold uppercase tracking-wider text-text-secondary">
                 Tanggal</TableHead>
               <TableHead class="text-table-header font-semibold uppercase tracking-wider text-text-secondary">
-                Indeks DI / CI</TableHead>
-              <TableHead class="text-table-header font-semibold uppercase tracking-wider text-text-secondary">
-                Skor OHI-S</TableHead>
+                Skor CI-S</TableHead>
               <TableHead class="text-table-header font-semibold uppercase tracking-wider text-text-secondary">
                 Status Klinis</TableHead>
             </TableRow>
@@ -105,7 +104,7 @@ id="dashboard-rm-filter" v-model="search" type="search" placeholder="Filter no R
           <TableBody>
             <template v-if="isPending">
               <TableRow v-for="index in 6" :key="`exam-skeleton-${index}`" class="border-border-subtle">
-                <TableCell colspan="6" class="px-4 py-3">
+                <TableCell colspan="5" class="px-4 py-3">
                   <Skeleton class="h-10 w-full" />
                 </TableCell>
               </TableRow>
@@ -128,13 +127,9 @@ id="dashboard-rm-filter" v-model="search" type="search" placeholder="Filter no R
                 <TableCell class="py-3 whitespace-nowrap text-text-secondary">
                   {{ formatUtcShortDate(row.examDate) }}
                 </TableCell>
-                <TableCell class="py-3 font-mono text-caption whitespace-nowrap text-text-secondary">
-                  DI: {{ row.debrisIndex }} <span class="text-text-muted">|</span> CI:
-                  {{ row.calculusIndex }}
-                </TableCell>
                 <TableCell class="py-3 whitespace-nowrap">
-                  <span class="font-mono font-semibold text-text-primary">{{ formatScore(row.ohisScore) }}</span>
-                  <span class="ml-1 text-caption text-text-muted">({{ shortCategoryLabel[row.ohisCategory] }})</span>
+                  <span class="font-mono font-semibold text-text-primary">{{ formatScore(row.calculusIndex) }}</span>
+                  <span class="ml-1 text-caption text-text-muted">({{ shortCategoryLabel[row.calculusCategory] }})</span>
                 </TableCell>
                 <TableCell class="py-3">
                   <span
@@ -148,7 +143,7 @@ class="inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-caption font
 
             <template v-else>
               <TableRow class="border-border-subtle">
-                <TableCell colspan="6" class="px-4 py-space-xl">
+                <TableCell colspan="5" class="px-4 py-space-xl">
                   <div class="flex flex-col items-center gap-2 text-center">
                     <SearchX class="size-6 text-text-muted" aria-hidden="true" />
                     <p class="text-body-md text-text-secondary">

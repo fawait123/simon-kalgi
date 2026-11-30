@@ -3,11 +3,11 @@ import type {
   Gender,
   HeartRhythm,
   IndexSurface,
-  OhisCategory,
   ScalingType,
 } from '@prisma/client'
 
 import type { ExaminationRecordStatus } from '~~/shared/schemas/examination.schema'
+import type { CalculusCategory } from '~~/shared/schemas/patient.schema'
 
 export interface ExaminationPatientRef {
   id: string
@@ -26,7 +26,6 @@ export interface ExaminationIndexScoreDto {
   id: string
   fdiNumber: number
   surface: IndexSurface
-  debrisValue: number
   calculusValue: number
 }
 
@@ -55,10 +54,8 @@ export interface ExaminationDto {
   prescriptionNote: string | null
   hygieneDiagnosis: string | null
   planOfAction: string[]
-  debrisIndex: number
   calculusIndex: number
-  ohisScore: number
-  ohisCategory: OhisCategory
+  calculusCategory: CalculusCategory
   status: ExaminationStatus
   nextVisitAt: string | null
   nextVisitNote: string | null
@@ -88,7 +85,7 @@ export interface ExaminationListResponse {
 }
 
 export interface ExaminationStatsSegmentDto {
-  key: OhisCategory
+  key: CalculusCategory
   label: string
   count: number
   percent: number
@@ -97,8 +94,8 @@ export interface ExaminationStatsSegmentDto {
 export interface ExaminationStatsDto {
   totalRecords: number
   newThisMonth: number
-  averageOhisScore: number
-  averageOhisCategory: OhisCategory
+  averageCalculusIndex: number
+  averageCalculusCategory: CalculusCategory
   distribution: ExaminationStatsSegmentDto[]
 }
 
@@ -109,7 +106,7 @@ export interface IndexToothSpec {
   surface: IndexSurface
 }
 
-export const ohisIndexTeeth: IndexToothSpec[] = [
+export const calculusIndexTeeth: IndexToothSpec[] = [
   { fdiNumber: 16, jaw: 'Rahang Atas Kanan', label: 'M1 Atas Kanan', surface: 'buccal' },
   { fdiNumber: 11, jaw: 'Rahang Atas Depan', label: 'I1 Atas Kanan', surface: 'labial' },
   { fdiNumber: 26, jaw: 'Rahang Atas Kiri', label: 'M1 Atas Kiri', surface: 'buccal' },
@@ -132,8 +129,8 @@ export const scaleValueLabel: Record<number, string> = {
   3: '3 · Berat',
 }
 
-export interface OhisBand {
-  category: OhisCategory
+export interface CalculusBand {
+  category: CalculusCategory
   label: string
   min: number
   max: number
@@ -142,42 +139,70 @@ export interface OhisBand {
   textClass: string
 }
 
-export const ohisBands: OhisBand[] = [
+export const calculusBands: CalculusBand[] = [
   {
-    category: 'baik',
-    label: 'Baik (0.0 - 1.2)',
+    category: 'bebas',
+    label: 'Bebas (0.00)',
     min: 0,
-    max: 1.2,
-    width: '20%',
+    max: 0,
+    width: '25%',
     barClass: 'bg-status-success',
     textClass: 'text-status-success',
   },
   {
+    category: 'ringan',
+    label: 'Ringan (0.01 - 0.60)',
+    min: 0.01,
+    max: 0.6,
+    width: '25%',
+    barClass: 'bg-status-info',
+    textClass: 'text-status-info',
+  },
+  {
     category: 'sedang',
-    label: 'Sedang (1.3 - 3.0)',
-    min: 1.3,
-    max: 3,
-    width: '30%',
+    label: 'Sedang (0.61 - 1.80)',
+    min: 0.61,
+    max: 1.8,
+    width: '25%',
     barClass: 'bg-status-warning',
     textClass: 'text-status-warning',
   },
   {
-    category: 'buruk',
-    label: 'Buruk (> 3.0)',
-    min: 3.1,
-    max: 6,
-    width: '50%',
+    category: 'berat',
+    label: 'Berat (> 1.80)',
+    min: 1.81,
+    max: 3,
+    width: '25%',
     barClass: 'bg-status-danger',
     textClass: 'text-status-danger',
   },
 ]
 
-export function ohisCategoryOf(score: number): OhisCategory {
-  if (score <= 1.2)
-    return 'baik'
-  if (score <= 3)
+export function calculusCategoryOf(score: number): CalculusCategory {
+  if (score <= 0)
+    return 'bebas'
+  if (score <= 0.6)
+    return 'ringan'
+  if (score <= 1.8)
     return 'sedang'
-  return 'buruk'
+  return 'berat'
+}
+
+export type CalculusBandRange
+  = { equals: number } | { gt: number, lte: number } | { gt: number }
+
+/** Range filter tunggal untuk Prisma dan hitungan distribusi. */
+export function calculusBandRange(category: CalculusCategory): CalculusBandRange {
+  switch (category) {
+    case 'bebas':
+      return { equals: 0 }
+    case 'ringan':
+      return { gt: 0, lte: 0.6 }
+    case 'sedang':
+      return { gt: 0.6, lte: 1.8 }
+    case 'berat':
+      return { gt: 1.8 }
+  }
 }
 
 export function roundScore(value: number) {
@@ -202,14 +227,28 @@ export const mucosaOptions = [
   'Gingiva hiperpigmentasi fisiologis',
 ]
 
-export const recommendationCatalog = [
-  'Scaling & Root Planing Rahang Atas & Bawah (Kode: DT-04)',
-  'Edukasi Teknik Menyikat Gigi (Bass Technique & Dental Floss)',
-  'Restorasi Komposit Gigi 16 (Klas I Oklusal)',
-  'Ekstraksi Gigi Sulit / Sisa Akar',
-  'Rontgen Periapikal Regio Tersuspisi',
-  'Aplikasi Fluorid Vernis (Kode: DT-15)',
+export type PlanOfAction = 'edukasi' | 'scaling'
+
+export const PLAN_OF_ACTION_OPTIONS: {
+  value: PlanOfAction
+  label: string
+  description: string
+}[] = [
+  {
+    value: 'edukasi',
+    label: 'Edukasi',
+    description: 'Teknik menyikat gigi (Bass Technique & dental floss).',
+  },
+  {
+    value: 'scaling',
+    label: 'Scaling',
+    description: 'Pembersihan karang gigi supragingiva/subgingiva sesuai kebutuhan.',
+  },
 ]
+
+export function planOfActionLabel(code: string) {
+  return PLAN_OF_ACTION_OPTIONS.find(item => item.value === code)?.label ?? code
+}
 
 export const scalingTypeLabel: Record<ScalingType, string> = {
   supragingiva: 'Scaling Supragingiva',

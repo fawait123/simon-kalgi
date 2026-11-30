@@ -11,14 +11,14 @@ export interface DraftPatient {
   id: string
   fullName: string
   medicalRecordNo: string
-  ohisScore: number | null
+  calculusIndex: number | null
 }
 
 interface DraftSeed {
   patientId?: string
   medicalRecordNo?: string
   fullName?: string
-  ohisScore?: number | null
+  calculusIndex?: number | null
   scheduledVisitAt?: string | null
   scheduledVisitNote?: string | null
   reminderConfirmed?: boolean
@@ -97,7 +97,7 @@ export function createMonitoringScheduleDraft() {
       pageSize: 6,
       search: debouncedTerm.value.trim() || undefined,
       gender: 'all' as const,
-      ohis: 'all' as const,
+      ci: 'all' as const,
       sort: 'newest' as const,
     }),
     () => Boolean(debouncedTerm.value.trim()) && !selectedPatient.value,
@@ -163,7 +163,7 @@ export function createMonitoringScheduleDraft() {
     clinician.value = clinicianName.value
     purpose.value = stored?.purpose
       || seed.scheduledVisitNote?.trim()
-      || 'Evaluasi kebersihan gigi dan mulut serta kontrol kalkulus.'
+      || 'Evaluasi kalkulus dan rencana kontrol scaling.'
     sendReminder.value = stored?.sendReminder ?? seed.reminderConfirmed ?? true
     savedDraftAt.value = stored?.savedAt ?? null
     enableAutosaveSoon()
@@ -174,7 +174,7 @@ export function createMonitoringScheduleDraft() {
       id: patient.id,
       fullName: patient.fullName,
       medicalRecordNo: patient.medicalRecordNo,
-      ohisScore: patient.ohisScore,
+      calculusIndex: patient.calculusIndex,
     }
     patientTerm.value = ''
     applySeed({
@@ -196,7 +196,7 @@ export function createMonitoringScheduleDraft() {
       id: row.patientId,
       fullName: row.fullName,
       medicalRecordNo: row.medicalRecordNo,
-      ohisScore: row.currentOhisScore,
+      calculusIndex: row.currentCalculusIndex,
     }
     patientTerm.value = ''
     applySeed({
@@ -212,7 +212,7 @@ export function createMonitoringScheduleDraft() {
       id: detail.patientId,
       fullName: detail.fullName,
       medicalRecordNo: detail.medicalRecordNo,
-      ohisScore: detail.current.ohisScore,
+      calculusIndex: detail.current.calculusIndex,
     }
     patientTerm.value = ''
     applySeed({

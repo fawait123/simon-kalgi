@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import type {
+  PatientCalculusFilter,
   PatientGenderFilter,
-  PatientOhisFilter,
   PatientSort,
 } from '~~/shared/schemas/patient.schema'
+import { calculusBands } from '~~/shared/types/examination'
 import {
   ArrowUpDown,
   HeartPulse,
@@ -14,7 +15,7 @@ import {
 
 const search = defineModel<string>('search', { required: true })
 const gender = defineModel<PatientGenderFilter>('gender', { required: true })
-const ohis = defineModel<PatientOhisFilter>('ohis', { required: true })
+const ci = defineModel<PatientCalculusFilter>('ci', { required: true })
 const sort = defineModel<PatientSort>('sort', { required: true })
 
 const emits = defineEmits<{ reset: [] }>()
@@ -25,11 +26,9 @@ const genderOptions = [
   { value: 'P', label: 'Perempuan' },
 ]
 
-const ohisOptions = [
-  { value: 'all', label: 'Status OHI-S' },
-  { value: 'baik', label: 'Baik (Terkontrol)' },
-  { value: 'sedang', label: 'Sedang (Perlu Perhatian)' },
-  { value: 'buruk', label: 'Buruk (Perlu Tindakan)' },
+const ciOptions = [
+  { value: 'all', label: 'Semua Status Kalkulus' },
+  ...calculusBands.map(band => ({ value: band.category, label: band.label })),
 ]
 
 const sortOptions = [
@@ -79,17 +78,17 @@ const sortOptions = [
       </div>
 
       <div class="min-w-[210px]">
-        <Select v-model="ohis">
+        <Select v-model="ci">
           <SelectTrigger
-            id="patient-ohis-filter"
+            id="patient-ci-filter"
             class="h-10 rounded-lg bg-bg-canvas font-body-sm text-body-sm text-text-secondary"
-            aria-label="Filter status OHI-S"
+            aria-label="Filter kategori kalkulus"
           >
             <HeartPulse class="size-[18px] text-text-muted" aria-hidden="true" />
-            <SelectValue placeholder="Status OHI-S" />
+            <SelectValue placeholder="Semua Status Kalkulus" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem v-for="option in ohisOptions" :key="option.value" :value="option.value">
+            <SelectItem v-for="option in ciOptions" :key="option.value" :value="option.value">
               {{ option.label }}
             </SelectItem>
           </SelectContent>

@@ -15,9 +15,10 @@ import {
   COMPLIANCE_TARGET_PERCENT,
   careHeatLevelOf,
   carePercentOf,
-  OHIS_TARGET_MAX,
+  CALCULUS_TARGET_MAX,
   STREAK_BONUS_DAYS,
 } from '~~/shared/types/care'
+import { calculusCategoryOf } from '~~/shared/types/examination'
 import { patientCareRepository } from '~~/server/repositories/patient-care.repository'
 import { careTaskRepository } from '~~/server/repositories/care-task.repository'
 import { createApiError } from '~~/server/utils/errors'
@@ -153,8 +154,8 @@ function buildMetrics(args: {
     if (!doneToday.has(task.id)) pendingBySession[task.session] += 1
   }
 
-  const baseline = patient.monitoring?.baselineOhisScore ?? null
-  const current = patient.ohisScore
+  const baseline = patient.monitoring?.baselineCalculusIndex ?? null
+  const current = patient.calculusIndex
 
   return {
     weekly: {
@@ -175,13 +176,13 @@ function buildMetrics(args: {
       days: countStreak(byDay, perDayTotal, today),
       bonusActive: countStreak(byDay, perDayTotal, today) >= STREAK_BONUS_DAYS,
     },
-    ohis: {
+    calculus: {
       current,
-      category: patient.ohisCategory,
+      category: current === null ? null : calculusCategoryOf(current),
       baseline,
       delta: current !== null && baseline !== null ? roundTenth((current - baseline) * 10) / 10 : null,
-      targetMax: OHIS_TARGET_MAX,
-      targetMet: current !== null && current < OHIS_TARGET_MAX,
+      targetMax: CALCULUS_TARGET_MAX,
+      targetMet: current !== null && current <= CALCULUS_TARGET_MAX,
     },
   }
 }

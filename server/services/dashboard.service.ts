@@ -1,6 +1,11 @@
-import type { HealthWorkerRole, OhisCategory, WorkerStatus } from '@prisma/client'
+import type { HealthWorkerRole, WorkerStatus } from '@prisma/client'
 import type { DashboardSummaryDto, DashboardTrendPointDto } from '~~/shared/types/dashboard'
-import { ohisCategoryOf, roundScore } from '~~/shared/types/examination'
+import {
+  calculusBandRange,
+  calculusBands,
+  calculusCategoryOf,
+  roundScore,
+} from '~~/shared/types/examination'
 import { dashboardRepository } from '~~/server/repositories/dashboard.repository'
 
 const MS_PER_DAY = 86_400_000
@@ -29,9 +34,6 @@ function monthName(date: Date) {
 function percent(part: number, whole: number) {
   return whole === 0 ? 0 : Math.round((part / whole) * 100)
 }
-
-/** Urutan legend donut mengikuti band OHI-S, bukan urutan groupBy. */
-const ohisOrder: OhisCategory[] = ['baik', 'sedang', 'buruk']
 
 const dentistRoles: HealthWorkerRole[] = ['spesialis', 'umum']
 
@@ -68,7 +70,8 @@ export const dashboardService = {
       examinationsLast7Days,
       clinicalActionCases,
       activityRows,
-      ohisGroups,
+      calculusCounts,
+      calculusAggregate,
     ] = await Promise.all([
       dashboardRepository.countPatients(),
       dashboardRepository.countPatientsCreatedBetween(monthStart, startOfUtcMonth(now, 1)),
@@ -85,18 +88,17 @@ export const dashboardService = {
       ),
       dashboardRepository.countClinicalActionCases(),
       dashboardRepository.findFinalExamActivity(windowStart),
-      dashboardRepository.groupFinalExaminationsByOhis(),
+      Promise.all(
+        calculusBands.map(band =>
+          dashboardRepository.countFinalByCalculus(calculusBandRange(band.category))),
+      ),
+      dashboardRepository.aggregateFinalCalculus(),
     ])
 
     const trend = buildTrend(activityRows, now)
 
-    const counts = new Map(ohisGroups.map(row => [row.ohisCategory, row._count._all]))
-    const ohisTotal = ohisGroups.reduce((total, row) => total + row._count._all, 0)
-    const weightedSum = ohisGroups.reduce(
-      (total, row) => total + (row._avg.ohisScore ?? 0) * row._count._all,
-      0,
-    )
-    const averageScore = ohisTotal === 0 ? 0 : roundScore(weightedSum / ohisTotal)
+    const calculusTotal = calculusAggregate._count._all
+    const averageScore = roundScore(calculusAggregate._avg.calculusIndex ?? 0)
 
     return {
       nowIso: now.toISOString(),
@@ -122,13 +124,13 @@ export const dashboardService = {
         last7Days: examinationsLast7Days,
         clinicalActionNeeded: clinicalActionCases,
       },
-      ohis: {
+      calculus: {
         averageScore,
-        averageCategory: ohisCategoryOf(averageScore),
-        segments: ohisOrder.map(category => ({
-          category,
-          count: counts.get(category) ?? 0,
-          percent: percent(counts.get(category) ?? 0, ohisTotal),
+        averageCategory: calculusCategoryOf(averageScore),
+        segments: calculusBands.map((band, index) => ({
+          category: band.category,
+          count: calculusCounts[index] ?? 0,
+          percent: percent(calculusCounts[index] ?? 0, calculusTotal),
         })),
       },
       trend,
@@ -146,7 +148,7 @@ function buildTrend(
     const key = monthKey(row.examDate)
     const bucket = buckets.get(key) ?? { routine: 0, scaling: 0 }
     bucket.routine += 1
-    if (row.planOfAction.some(action => action.toLowerCase().includes('scaling')))
+    if (row.planOfAction.includes('scaling'))
       bucket.scaling += 1
     buckets.set(key, bucket)
   }

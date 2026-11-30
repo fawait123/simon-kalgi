@@ -29,6 +29,14 @@ export function useEducationStatsQuery() {
   })
 }
 
+export function useEducationQuery(id: () => string | null) {
+  return useQuery({
+    queryKey: computed(() => educationKeys.detail(id() ?? '')),
+    queryFn: () => $fetch<{ data: EducationArticleDto }>(`/api/educations/${id()}`),
+    enabled: computed(() => Boolean(id())),
+  })
+}
+
 export function useCreateEducationMutation() {
   const queryClient = useQueryClient()
   return useMutation({

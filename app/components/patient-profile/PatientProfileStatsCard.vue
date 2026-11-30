@@ -1,27 +1,25 @@
 <script setup lang="ts">
 import type { PatientProfileDto } from '~~/shared/types/patient-profile'
+import { calculusCategoryLabel } from '~~/shared/types/patient'
 import { CalendarClock, CheckCircle2, History, TrendingUp } from 'lucide-vue-next'
 import { formatDateId, formatVisitSchedule } from '~/lib/format'
 
 const props = defineProps<{ profile: PatientProfileDto }>()
 
-const ohisLabel = computed(() =>
-  props.profile.ohisScore === null ? '-' : props.profile.ohisScore.toFixed(2),
+const calculusLabel = computed(() =>
+  props.profile.calculusIndex === null ? '-' : props.profile.calculusIndex.toFixed(2),
 )
 
-const ohisCategoryLabel = computed(() => {
-  switch (props.profile.ohisCategory) {
-    case 'baik': return 'Baik'
-    case 'sedang': return 'Sedang'
-    case 'buruk': return 'Buruk'
-    default: return 'Belum terukur'
-  }
-})
+const calculusCategoryText = computed(() =>
+  props.profile.calculusCategory
+    ? calculusCategoryLabel[props.profile.calculusCategory]
+    : 'Belum terukur')
 
-const ohisTone = computed(() => {
-  switch (props.profile.ohisCategory) {
-    case 'baik': return 'text-status-success'
-    case 'buruk': return 'text-status-danger'
+const calculusTone = computed(() => {
+  switch (props.profile.calculusCategory) {
+    case 'bebas': return 'text-status-success'
+    case 'ringan': return 'text-status-info'
+    case 'berat': return 'text-status-danger'
     default: return 'text-status-warning'
   }
 })
@@ -53,11 +51,11 @@ const nextVisitSchedule = computed(() => {
         <span class="font-caption text-caption font-medium text-primary">Riwayat Lengkap</span>
       </div>
       <div class="flex flex-col gap-0.5 rounded-lg bg-surface-container-low p-space-md">
-        <span class="font-caption text-caption text-text-muted">Skor OHI-S</span>
-        <span class="font-headline-lg text-headline-lg font-bold leading-none" :class="ohisTone">
-          {{ ohisLabel }}
+        <span class="font-caption text-caption text-text-muted">Skor CI-S</span>
+        <span class="font-headline-lg text-headline-lg font-bold leading-none" :class="calculusTone">
+          {{ calculusLabel }}
         </span>
-        <span class="font-caption text-caption font-medium" :class="ohisTone">{{ ohisCategoryLabel }}</span>
+        <span class="font-caption text-caption font-medium" :class="calculusTone">{{ calculusCategoryText }}</span>
       </div>
     </div>
 

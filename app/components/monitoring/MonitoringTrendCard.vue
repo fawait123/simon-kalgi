@@ -24,8 +24,8 @@ const emits = defineEmits<{ 'update:range': [range: MonitoringTrendRange] }>()
 interface TrendPoint {
   index: number
   label: string
-  ohis: number
-  ohisText: string
+  calculus: number
+  calculusText: string
   stage: string | null
 }
 
@@ -36,8 +36,8 @@ const stageLabels: Record<string, string> = {
 }
 
 const chartConfig = {
-  ohisText: {
-    label: 'Rata-rata skor OHI-S',
+  calculusText: {
+    label: 'Rata-rata skor CI-S',
     color: 'var(--color-primary)',
   },
 } satisfies ChartConfig
@@ -46,8 +46,8 @@ const chartData = computed<TrendPoint[]>(() =>
   (props.trend?.points ?? []).map((point, index) => ({
     index,
     label: point.label,
-    ohis: point.value,
-    ohisText: point.value.toFixed(2),
+    calculus: point.value,
+    calculusText: point.value.toFixed(2),
     stage: point.stage,
   })),
 )
@@ -55,7 +55,7 @@ const chartData = computed<TrendPoint[]>(() =>
 const stageSummaries = computed(() =>
   chartData.value
     .filter(point => point.stage)
-    .map(point => `${stageLabels[point.stage ?? 'initial'] ?? point.label} · ${point.ohis.toFixed(2)}`),
+    .map(point => `${stageLabels[point.stage ?? 'initial'] ?? point.label} · ${point.calculus.toFixed(2)}`),
 )
 
 const tickValues = computed(() => chartData.value.map(point => point.index))
@@ -64,7 +64,7 @@ const xTickFormat = (value: number) => chartData.value[value]?.label ?? String(v
 const yTickFormat = (value: number) => value.toFixed(1)
 
 const xOf = (point: TrendPoint) => point.index
-const yOf = (point: TrendPoint) => point.ohis
+const yOf = (point: TrendPoint) => point.calculus
 const dotSize = (point: TrendPoint) => (point.stage ? 13 : 9)
 
 // Template tooltip Unovis butuh DOM asli, jadi hanya dibuat di browser.
@@ -92,8 +92,8 @@ function reductionLabel(value: number | null) {
           <LineChart class="size-5" aria-hidden="true" />
         </span>
         <div>
-          <h2 class="font-headline-sm text-headline-sm text-text-primary">Tren Perkembangan Oral Hygiene</h2>
-          <p class="font-caption text-caption text-text-muted">Rata-rata skor OHI-S pasien dalam program pemantauan &middot; arahkan kursor ke grafik untuk detail per bulan</p>
+          <h2 class="font-headline-sm text-headline-sm text-text-primary">Tren Perkembangan Kalkulus</h2>
+          <p class="font-caption text-caption text-text-muted">Rata-rata skor CI-S pasien dalam program pemantauan &middot; arahkan kursor ke grafik untuk detail per bulan</p>
         </div>
       </div>
 
@@ -136,14 +136,14 @@ function reductionLabel(value: number | null) {
           class="mt-space-sm h-[230px] w-full [--vis-crosshair-line-stroke-color:var(--color-border-strong)]"
         >
           <VisXYContainer :data="chartData" :margin="{ top: 16, right: 16, bottom: 20, left: 8 }">
-            <VisArea :x="xOf" :y="yOf" color="var(--color-ohisText)" :opacity="0.16" curve-type="monotoneX" />
-            <VisLine :x="xOf" :y="yOf" color="var(--color-ohisText)" :line-width="2.5" curve-type="monotoneX" />
+            <VisArea :x="xOf" :y="yOf" color="var(--color-calculusText)" :opacity="0.16" curve-type="monotoneX" />
+            <VisLine :x="xOf" :y="yOf" color="var(--color-calculusText)" :line-width="2.5" curve-type="monotoneX" />
             <VisScatter
               :x="xOf"
               :y="yOf"
               color="var(--color-surface-card)"
               :size="dotSize"
-              stroke-color="var(--color-ohisText)"
+              stroke-color="var(--color-calculusText)"
               :stroke-width="2.5"
             />
             <VisAxis
@@ -167,7 +167,7 @@ function reductionLabel(value: number | null) {
               v-if="tooltipTemplate"
               v-bind="crosshairProps"
               :template="tooltipTemplate"
-              color="var(--color-ohisText)"
+              color="var(--color-calculusText)"
             />
           </VisXYContainer>
         </ChartContainer>
@@ -177,8 +177,8 @@ function reductionLabel(value: number | null) {
       </ClientOnly>
 
       <p class="sr-only">
-        Tren rata-rata skor OHI-S:
-        <span v-for="point in chartData" :key="`sr-${point.index}`">{{ point.label }} {{ point.ohis.toFixed(2) }}. </span>
+        Tren rata-rata skor CI-S:
+        <span v-for="point in chartData" :key="`sr-${point.index}`">{{ point.label }} {{ point.calculus.toFixed(2) }}. </span>
       </p>
 
       <div v-if="stageSummaries.length" class="mt-space-sm flex flex-wrap gap-2">
@@ -191,14 +191,7 @@ function reductionLabel(value: number | null) {
         </span>
       </div>
 
-      <div class="mt-space-md grid grid-cols-1 gap-2 sm:grid-cols-3">
-        <div class="rounded-lg bg-bg-canvas p-3">
-          <span class="font-caption text-caption uppercase tracking-wider text-text-muted">Reduksi Indeks Debris</span>
-          <p class="mt-0.5 flex items-baseline gap-1.5">
-            <span class="font-headline-sm text-headline-sm font-bold text-status-success">{{ reductionLabel(trend?.indicators.debrisReduction ?? null) }}</span>
-            <span class="font-caption text-caption text-text-secondary">rata-rata vs nilai awal</span>
-          </p>
-        </div>
+      <div class="mt-space-md grid grid-cols-1 gap-2 sm:grid-cols-2">
         <div class="rounded-lg bg-bg-canvas p-3">
           <span class="font-caption text-caption uppercase tracking-wider text-text-muted">Reduksi Indeks Kalkulus</span>
           <p class="mt-0.5 flex items-baseline gap-1.5">
@@ -207,7 +200,7 @@ function reductionLabel(value: number | null) {
           </p>
         </div>
         <div class="rounded-lg bg-bg-canvas p-3">
-          <span class="font-caption text-caption uppercase tracking-wider text-text-muted">Checklist Dental Floss</span>
+          <span class="font-caption text-caption uppercase tracking-wider text-text-muted">Kepatuhan Checklist</span>
           <p class="mt-0.5 flex items-baseline gap-1.5">
             <span class="font-headline-sm text-headline-sm font-bold text-primary">{{ trend?.indicators.checklistCompliance ?? 0 }}%</span>
             <span class="font-caption text-caption text-text-secondary">kepatuhan harian</span>
@@ -219,7 +212,7 @@ function reductionLabel(value: number | null) {
     <div v-else class="mt-space-md flex flex-col items-center gap-2 rounded-lg bg-bg-canvas p-space-xl text-center">
       <LineChart class="size-6 text-text-muted" aria-hidden="true" />
       <p class="font-body-md text-body-md text-text-secondary">
-        Belum ada riwayat kunjungan OHI-S dalam rentang ini.
+        Belum ada riwayat kunjungan CI-S dalam rentang ini.
       </p>
     </div>
   </div>

@@ -72,7 +72,7 @@ type="button" class="gap-2 rounded-lg" :disabled="summaryQuery.isFetching.value"
         <DashboardExamTrendCard
 :trend="summary?.trend" :window-label="summary?.trendWindowLabel"
           :is-pending="summaryQuery.isPending.value" />
-        <DashboardOhisDonutCard :ohis="summary?.ohis" :is-pending="summaryQuery.isPending.value" />
+        <DashboardCalculusDonutCard :calculus="summary?.calculus" :is-pending="summaryQuery.isPending.value" />
       </div>
     </template>
 

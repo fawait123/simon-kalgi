@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { ohisCategorySchema } from '~~/shared/schemas/patient.schema'
+import { calculusCategorySchema } from '~~/shared/schemas/patient.schema'
 
 export const indexSurfaceSchema = z.enum(['buccal', 'labial', 'lingual', 'palatal'], {
   errorMap: () => ({ message: 'Pilih permukaan uji' }),
@@ -55,7 +55,6 @@ export const examinationIndexScoreSchema = z.object({
     .min(11, 'Nomor gigi FDI minimal 11')
     .max(48, 'Nomor gigi FDI maksimal 48'),
   surface: indexSurfaceSchema,
-  debrisValue: z.coerce.number().int().min(0, 'Debris minimal 0').max(3, 'Debris maksimal 3'),
   calculusValue: z.coerce
     .number()
     .int()
@@ -86,7 +85,7 @@ const examinationFields = z.object({
   heartRhythm: heartRhythmSchema.default('reguler'),
   indexScores: z
     .array(examinationIndexScoreSchema)
-    .length(6, 'OHI-S harus menilai 6 gigi indeks standar')
+    .length(6, 'CI-S harus menilai 6 gigi indeks standar')
     .default([]),
   gingivaCondition: z
     .string()
@@ -102,8 +101,9 @@ const examinationFields = z.object({
   prescriptionNote: optionalText(600, 'Resep & catatan medis'),
   hygieneDiagnosis: optionalText(600, 'Diagnosis kebersihan mulut'),
   planOfAction: z
-    .array(z.string().trim().min(3, 'Tindakan minimal 3 karakter').max(200))
-    .max(10, 'Maksimal 10 rencana tindakan')
+    .array(z.enum(['edukasi', 'scaling'], { errorMap: () => ({ message: 'Rencana tindakan tidak valid' }) }))
+    .max(2, 'Rencana tindakan hanya Edukasi dan Scaling')
+    .refine(items => new Set(items).size === items.length, 'Rencana tindakan tidak boleh duplikat')
     .default([]),
   scalingPerformed: z.boolean().default(false),
   scalingType: scalingTypeSchema.optional(),
@@ -160,7 +160,7 @@ export const examinationListQuerySchema = z.object({
     emptyToUndefined,
     z.string().trim().max(100, 'Kata kunci maksimal 100 karakter').optional(),
   ),
-  ohis: z.union([z.literal('all'), ohisCategorySchema]).default('all'),
+  ci: z.union([z.literal('all'), calculusCategorySchema]).default('all'),
   recordStatus: z.union([z.literal('all'), examinationRecordStatusSchema]).default('all'),
   period: z.preprocess(
     emptyToUndefined,
@@ -178,7 +178,7 @@ export type ExaminationListQueryInput
   = Partial<ExaminationListQuery> & Pick<ExaminationListQuery, 'page' | 'pageSize'>
 export type ExaminationRecordStatus = z.infer<typeof examinationRecordStatusSchema>
 export type ExaminationRecordStatusFilter = ExaminationListQuery['recordStatus']
-export type ExaminationOhisFilter = ExaminationListQuery['ohis']
+export type ExaminationCalculusFilter = ExaminationListQuery['ci']
 export type IndexSurface = z.infer<typeof indexSurfaceSchema>
 export type HeartRhythm = z.infer<typeof heartRhythmSchema>
 export type ExaminationStatus = z.infer<typeof examinationStatusSchema>

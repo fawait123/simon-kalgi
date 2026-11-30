@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import type { OhisCategory } from '@prisma/client'
 import type { MonitoringRowDto } from '~~/shared/types/monitoring'
 import {
   CalendarPlus,
@@ -15,8 +14,9 @@ import {
 } from 'lucide-vue-next'
 import { formatShortDateId, formatUtcShortDate, formatUtcTime } from '~/lib/format'
 import {
+  calculusBadgeClass,
+  calculusCategoryLabel,
   genderLabel,
-  ohisBadgeClass,
 } from '~~/shared/types/patient'
 import {
   monitoringChecklistClass,
@@ -41,8 +41,8 @@ const emits = defineEmits<{
 }>()
 
 function scoreText(row: MonitoringRowDto) {
-  const baseline = row.baselineOhisScore?.toFixed(2) ?? '-'
-  const current = row.currentOhisScore?.toFixed(2) ?? '-'
+  const baseline = row.baselineCalculusIndex?.toFixed(2) ?? '-'
+  const current = row.currentCalculusIndex?.toFixed(2) ?? '-'
   return `${baseline} \u2192 ${current}`
 }
 
@@ -56,12 +56,6 @@ function deltaClass(row: MonitoringRowDto) {
   if (row.trend === 'down') return 'bg-status-success-bg text-status-success'
   if (row.trend === 'up') return 'bg-status-danger-bg text-status-danger'
   return 'bg-surface-container-low text-text-secondary'
-}
-
-const shortCategoryLabel: Record<OhisCategory, string> = {
-  baik: 'Baik',
-  sedang: 'Sedang',
-  buruk: 'Buruk',
 }
 </script>
 
@@ -93,7 +87,7 @@ const shortCategoryLabel: Record<OhisCategory, string> = {
               </TableHead>
               <TableHead class="font-table-header text-table-header uppercase tracking-wider text-text-secondary">No. RM &amp; Pasien</TableHead>
               <TableHead class="font-table-header text-table-header uppercase tracking-wider text-text-secondary">Pemeriksaan Terakhir</TableHead>
-              <TableHead class="font-table-header text-table-header uppercase tracking-wider text-text-secondary">Riwayat Skor OHI-S</TableHead>
+              <TableHead class="font-table-header text-table-header uppercase tracking-wider text-text-secondary">Riwayat Skor CI-S</TableHead>
               <TableHead class="font-table-header text-table-header uppercase tracking-wider text-text-secondary">Kategori</TableHead>
               <TableHead class="min-w-[150px] font-table-header text-table-header uppercase tracking-wider text-text-secondary">Kepatuhan</TableHead>
               <TableHead class="font-table-header text-table-header uppercase tracking-wider text-text-secondary">Jadwal Kontrol</TableHead>
@@ -162,11 +156,11 @@ const shortCategoryLabel: Record<OhisCategory, string> = {
 
                 <TableCell class="whitespace-nowrap">
                   <span
-                    v-if="row.ohisCategory"
+                    v-if="row.calculusCategory"
                     class="inline-flex items-center rounded-md border px-2.5 py-1 font-label-sm text-label-sm font-semibold"
-                    :class="ohisBadgeClass[row.ohisCategory]"
+                    :class="calculusBadgeClass[row.calculusCategory]"
                   >
-                    {{ shortCategoryLabel[row.ohisCategory] }}
+                    {{ calculusCategoryLabel[row.calculusCategory] }}
                   </span>
                   <span v-else class="font-caption text-caption text-text-muted">Belum dinilai</span>
                 </TableCell>
@@ -265,7 +259,7 @@ const shortCategoryLabel: Record<OhisCategory, string> = {
                   </span>
                   <span class="font-headline-sm text-headline-sm text-text-primary">Tidak ada pasien dipantau</span>
                   <p class="max-w-sm font-body-md text-body-md text-text-secondary">
-                    Belum ada pasien yang cocok dengan filter status, kategori OHI-S, atau rentang jadwal ini.
+                    Belum ada pasien yang cocok dengan filter status, kategori CI-S, atau rentang jadwal ini.
                   </p>
                 </div>
               </TableCell>

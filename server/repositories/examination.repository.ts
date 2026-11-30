@@ -17,10 +17,7 @@ export const examinationSelect = {
   prescriptionNote: true,
   hygieneDiagnosis: true,
   planOfAction: true,
-  debrisIndex: true,
   calculusIndex: true,
-  ohisScore: true,
-  ohisCategory: true,
   status: true,
   nextVisitAt: true,
   nextVisitNote: true,
@@ -50,7 +47,6 @@ export const examinationDetailSelect = {
       id: true,
       fdiNumber: true,
       surface: true,
-      debrisValue: true,
       calculusValue: true,
     },
     orderBy: { fdiNumber: 'asc' as const },
@@ -81,7 +77,6 @@ const accountCaseSelect = {
   id: true,
   patientId: true,
   examDate: true,
-  ohisCategory: true,
   calculusIndex: true,
 } satisfies Prisma.ExaminationSelect
 
@@ -133,13 +128,17 @@ export const examinationRepository = {
     })
   },
 
-  /** Agregat arsip per kategori OHI-S; rata-rata dihitung dari `_avg` terbobot di service. */
-  archiveGroupStats() {
-    return prisma.examination.groupBy({
-      by: ['ohisCategory'],
+  countFinalByCalculus(range: Prisma.FloatFilter) {
+    return prisma.examination.count({
+      where: { status: 'final', calculusIndex: range },
+    })
+  },
+
+  aggregateFinalCalculus() {
+    return prisma.examination.aggregate({
       where: { status: 'final' },
       _count: { _all: true },
-      _avg: { ohisScore: true },
+      _avg: { calculusIndex: true },
     })
   },
 

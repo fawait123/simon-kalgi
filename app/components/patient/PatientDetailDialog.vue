@@ -9,11 +9,12 @@ import {
   X,
 } from 'lucide-vue-next'
 import { calcAge, formatShortDateId, formatVisitSchedule, initialsOf } from '~/lib/format'
+import { calculusCategoryOf, formatScore } from '~~/shared/types/examination'
 import {
+  calculusBadgeClass,
+  calculusCategoryLabel,
+  calculusProgressClass,
   genderLabel,
-  ohisBadgeClass,
-  ohisCategoryLabel,
-  ohisProgressClass,
 } from '~~/shared/types/patient'
 import { usePatientDetailQuery } from '~/composables/queries/usePatientQueries'
 
@@ -42,18 +43,23 @@ const subtitle = computed(() => {
   return parts.join(' \u2022 ')
 })
 
-const ohisTone = computed(() => {
-  const category = patient.value?.ohisCategory
-  if (!category)
-    return 'text-text-muted'
-  return category === 'baik' ? 'text-status-success' : category === 'sedang' ? 'text-status-warning' : 'text-status-danger'
+const calculusCategory = computed(() => {
+  const score = patient.value?.calculusIndex
+  return score === null || score === undefined ? null : calculusCategoryOf(score)
 })
 
-const ohisProgress = computed(() => {
-  const score = patient.value?.ohisScore
+const calculusTone = computed(() => {
+  const category = calculusCategory.value
+  if (!category)
+    return 'text-text-muted'
+  return category === 'bebas' ? 'text-status-success' : category === 'ringan' ? 'text-status-info' : category === 'sedang' ? 'text-status-warning' : 'text-status-danger'
+})
+
+const calculusProgress = computed(() => {
+  const score = patient.value?.calculusIndex
   if (score === null || score === undefined)
     return 0
-  return Math.min(Math.round((score / 6) * 100), 100)
+  return Math.min(Math.round((score / 3) * 100), 100)
 })
 
 const scheduleTitle = computed(() => {
@@ -133,28 +139,28 @@ function handleClose() {
           <div
             class="flex flex-col justify-between gap-2 rounded-xl border border-border-subtle bg-bg-canvas p-space-md">
             <div class="flex items-center justify-between text-text-secondary">
-              <span class="font-label-md text-label-md font-medium">Status OHI-S</span>
-              <HeartPulse class="size-5" :class="ohisTone" aria-hidden="true" />
+              <span class="font-label-md text-label-md font-medium">Status Kalkulus</span>
+              <HeartPulse class="size-5" :class="calculusTone" aria-hidden="true" />
             </div>
             <div class="flex flex-col gap-1">
               <div class="flex items-baseline gap-2">
-                <span class="font-metric-display text-metric-display font-bold" :class="ohisTone">
-                  {{ patient.ohisScore ?? '-' }}
+                <span class="font-metric-display text-metric-display font-bold" :class="calculusTone">
+                  {{ patient.calculusIndex === null ? '-' : formatScore(patient.calculusIndex) }}
                 </span>
-                <span v-if="patient.ohisCategory"
+                <span v-if="calculusCategory"
                   class="rounded-full px-2 py-0.5 font-caption text-caption font-semibold"
-                  :class="ohisBadgeClass[patient.ohisCategory]">
-                  Kategori {{ ohisCategoryLabel[patient.ohisCategory] }}
+                  :class="calculusBadgeClass[calculusCategory]">
+                  Kategori {{ calculusCategoryLabel[calculusCategory] }}
                 </span>
               </div>
               <p class="font-caption text-caption text-text-muted">
-                Debris Index: {{ patient.debrisIndex ?? '-' }} | Calculus Index: {{ patient.calculusIndex ?? '-' }}
+                Calculus Index (CI-S): {{ patient.calculusIndex ?? '-' }} | Target ≤ 0.60
               </p>
             </div>
             <div class="h-1.5 w-full overflow-hidden rounded-full bg-border-subtle">
               <div class="h-full rounded-full"
-                :class="patient.ohisCategory ? ohisProgressClass[patient.ohisCategory] : 'bg-border-subtle'"
-                :style="{ width: `${ohisProgress}%` }" />
+                :class="calculusCategory ? calculusProgressClass[calculusCategory] : 'bg-border-subtle'"
+                :style="{ width: `${calculusProgress}%` }" />
             </div>
           </div>
 
@@ -169,7 +175,7 @@ function handleClose() {
                 {{ patient.lastVisitAt ? formatShortDateId(patient.lastVisitAt) : 'Belum Ada' }}
               </span>
               <p class="font-caption text-caption text-text-muted">
-                Pemeriksaan indeks kebersihan mulut (OHI-S) dan jaringan mulut.
+                Pemeriksaan skor kalkulus (CI-S) dan jaringan mulut.
               </p>
             </div>
             <span class="font-label-sm text-label-sm font-semibold text-primary">
@@ -258,9 +264,9 @@ function handleClose() {
                   </span>
                 </div>
               </div>
-              <span v-if="visit.ohisScore !== null" class="shrink-0 font-label-sm text-label-sm font-semibold"
-                :class="ohisTone">
-                OHI-S: {{ visit.ohisScore }}
+              <span v-if="visit.calculusIndex !== null" class="shrink-0 font-label-sm text-label-sm font-semibold"
+                :class="calculusTone">
+                CI-S: {{ formatScore(visit.calculusIndex) }}
               </span>
               <span v-else class="shrink-0 font-label-sm text-label-sm font-semibold text-text-secondary">Tindakan
                 Selesai</span>

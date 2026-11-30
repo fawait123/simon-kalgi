@@ -1,10 +1,12 @@
 import type { ExaminationDetailDto } from '~~/shared/types/examination'
 import {
+  calculusIndexTeeth,
   formatScore,
-  ohisIndexTeeth,
+  planOfActionLabel,
+  scalingTypeLabel,
   surfaceLabel,
 } from '~~/shared/types/examination'
-import { genderLabel, ohisCategoryLabel } from '~~/shared/types/patient'
+import { calculusCategoryLabel, genderLabel } from '~~/shared/types/patient'
 import { calcAge, formatDateId } from './format'
 
 function esc(value: string | number | null | undefined) {
@@ -20,7 +22,7 @@ function row(label: string, value: string) {
 }
 
 function indexLabelOf(fdiNumber: number) {
-  return ohisIndexTeeth.find(tooth => tooth.fdiNumber === fdiNumber)?.label ?? '-'
+  return calculusIndexTeeth.find(tooth => tooth.fdiNumber === fdiNumber)?.label ?? '-'
 }
 
 function indexRows(exam: ExaminationDetailDto) {
@@ -31,9 +33,24 @@ function indexRows(exam: ExaminationDetailDto) {
       <td>${score.fdiNumber}</td>
       <td>${esc(indexLabelOf(score.fdiNumber))}</td>
       <td>${esc(surfaceLabel[score.surface])}</td>
-      <td>${score.debrisValue} / ${score.calculusValue}</td>
+      <td>${score.calculusValue}</td>
     </tr>`)
     .join('')
+}
+
+function scalingSection(exam: ExaminationDetailDto) {
+  const record = exam.scalingRecord
+  if (!record)
+    return ''
+  return `
+  <h2>Tindakan Scaling</h2>
+  <table><tbody>
+    ${row('Jenis Tindakan', scalingTypeLabel[record.scalingType])}
+    ${row('Tanggal Tindakan', formatDateId(record.performedAt))}
+    ${row('Kuadran', record.quadrants)}
+    ${row('Operator', record.operatorName)}
+    ${row('Catatan', record.note ?? '-')}
+  </tbody></table>`
 }
 
 const STYLES = `
@@ -89,24 +106,23 @@ export function printExaminationResume(exam: ExaminationDetailDto) {
     ${row('Kondisi Mukosa', exam.mucosaCondition)}
   </tbody></table>
 
-  <h2>Indeks Kebersihan Mulut</h2>
-  <table><thead><tr><th>FDI</th><th>Lokasi Gigi Indeks</th><th>Permukaan</th><th>Debris / Kalkulus</th></tr></thead>
+  <h2>Indeks Kalkulus (CI-S)</h2>
+  <table><thead><tr><th>FDI</th><th>Lokasi Gigi Indeks</th><th>Permukaan</th><th>Skor Kalkulus</th></tr></thead>
   <tbody>${indexRows(exam)}</tbody></table>
   <p class="score">
-    <span>DI-S <b>${formatScore(exam.debrisIndex)}</b></span>
     <span>CI-S <b>${formatScore(exam.calculusIndex)}</b></span>
-    <span>OHI-S <b>${formatScore(exam.ohisScore)}</b></span>
-    <span>Kategori <b>${ohisCategoryLabel[exam.ohisCategory]}</b></span>
+    <span>Kategori <b>${calculusCategoryLabel[exam.calculusCategory]}</b></span>
   </p>
 
   <h2>Diagnosis &amp; Rencana Perawatan</h2>
   <table><tbody>
     ${row('Diagnosis Kebersihan Mulut', exam.hygieneDiagnosis ?? '-')}
-    ${row('Rencana Tindakan', exam.planOfAction.length > 0 ? exam.planOfAction.join('; ') : '-')}
+    ${row('Rencana Tindakan', exam.planOfAction.length > 0 ? exam.planOfAction.map(planOfActionLabel).join('; ') : '-')}
     ${row('Catatan Resep', exam.prescriptionNote ?? '-')}
     ${row('Jadwal Kontrol', exam.nextVisitAt ? formatDateId(exam.nextVisitAt) : '-')}
     ${row('Catatan Kontrol', exam.nextVisitNote ?? '-')}
   </tbody></table>
+  ${scalingSection(exam)}
 
   <div class="sign"><div>Tanda Tangan Dokter<span>${esc(exam.examinerName)}</span></div></div>
 </body></html>`

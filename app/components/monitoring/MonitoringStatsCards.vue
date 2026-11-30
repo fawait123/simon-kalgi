@@ -62,8 +62,8 @@ const complianceCaption = computed(() => {
 
       <div class="flex items-center justify-between rounded-xl bg-surface-card p-4 shadow-sm">
         <div class="flex flex-col">
-          <span class="font-caption text-caption font-semibold uppercase tracking-wider text-text-muted">Perbaikan Skor OHI-S</span>
-          <span class="mt-0.5 font-metric-display text-metric-display font-bold text-status-info">{{ stats.improvedOhisPercent }}%</span>
+          <span class="font-caption text-caption font-semibold uppercase tracking-wider text-text-muted">Perbaikan Skor CI-S</span>
+          <span class="mt-0.5 font-metric-display text-metric-display font-bold text-status-info">{{ stats.improvedCalculusPercent }}%</span>
           <span class="mt-1 font-label-sm text-label-sm text-text-secondary">Skor membaik dibanding nilai awal</span>
         </div>
         <span class="flex size-12 items-center justify-center rounded-xl bg-status-info-bg text-status-info">

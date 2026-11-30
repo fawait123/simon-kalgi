@@ -54,11 +54,11 @@ const deltaIsPositive = computed(() => (props.stats?.activePatientDelta ?? 0) >=
         </div>
 
         <div class="rounded-lg bg-bg-canvas p-3">
-          <dt class="font-caption text-caption uppercase tracking-wider text-text-muted">OHI-S Terkontrol</dt>
+          <dt class="font-caption text-caption uppercase tracking-wider text-text-muted">Kalkulus Terkontrol</dt>
           <dd class="mt-0.5 font-headline-md text-headline-md text-primary">
-            {{ props.stats.recentCaseCount > 0 ? `${props.stats.ohisControlledPercent}%` : '—' }}
+            {{ props.stats.recentCaseCount > 0 ? `${props.stats.calculusControlledPercent}%` : '—' }}
           </dd>
-          <dd class="mt-0.5 font-caption text-caption text-text-secondary">kategori higiene "Baik"</dd>
+          <dd class="mt-0.5 font-caption text-caption text-text-secondary">indeks &le; 0,60 (Bebas/Ringan)</dd>
         </div>
       </dl>
 

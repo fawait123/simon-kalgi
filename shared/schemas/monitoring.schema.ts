@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { ohisCategorySchema } from '~~/shared/schemas/patient.schema'
+import { calculusCategorySchema } from '~~/shared/schemas/patient.schema'
 
 export const monitoringStatusSchema = z.enum(
   ['terkontrol', 'perlu_perhatian', 'terlambat', 'kritis'],
@@ -25,7 +25,7 @@ export const monitoringListQuerySchema = z.object({
     z.string().trim().max(100, 'Kata kunci maksimal 100 karakter').optional(),
   ),
   status: z.union([z.literal('all'), monitoringStatusSchema]).default('all'),
-  ohis: z.union([z.literal('all'), ohisCategorySchema]).default('all'),
+  ci: z.union([z.literal('all'), calculusCategorySchema]).default('all'),
   schedule: monitoringScheduleRangeSchema.default('all'),
 })
 
@@ -65,7 +65,7 @@ export const monitoringTrendQuerySchema = z.object({
 export type MonitoringListQuery = z.output<typeof monitoringListQuerySchema>
 export type ScheduleMonitoringInput = z.infer<typeof scheduleMonitoringSchema>
 export type MonitoringStatusFilter = MonitoringListQuery['status']
-export type MonitoringOhisFilter = MonitoringListQuery['ohis']
+export type MonitoringCalculusFilter = MonitoringListQuery['ci']
 export type MonitoringScheduleRangeFilter = MonitoringListQuery['schedule']
 export type MonitoringStatus = z.infer<typeof monitoringStatusSchema>
 export type MonitoringTrendRange = z.infer<typeof monitoringTrendRangeSchema>

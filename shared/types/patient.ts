@@ -1,4 +1,5 @@
-import type { BloodType, ControlPriority, Gender, OhisCategory } from '@prisma/client'
+import type { BloodType, ControlPriority, Gender } from '@prisma/client'
+import type { CalculusCategory } from '~~/shared/schemas/patient.schema'
 
 export interface PatientVisitDto {
   id: string
@@ -6,7 +7,7 @@ export interface PatientVisitDto {
   visitDate: string
   title: string
   clinicianName: string
-  ohisScore: number | null
+  calculusIndex: number | null
   createdAt: string
   updatedAt: string
 }
@@ -25,10 +26,7 @@ export interface PatientDto {
   allergyAntibiotics: boolean
   hypertension: boolean
   diabetes: boolean
-  ohisScore: number | null
-  debrisIndex: number | null
   calculusIndex: number | null
-  ohisCategory: OhisCategory | null
   lastVisitAt: string | null
   nextVisitAt: string | null
   nextVisitClinician: string | null
@@ -61,28 +59,32 @@ export const genderLabel: Record<Gender, string> = {
   P: 'Perempuan',
 }
 
-export const ohisCategoryLabel: Record<OhisCategory, string> = {
-  baik: 'Baik',
+export const calculusCategoryLabel: Record<CalculusCategory, string> = {
+  bebas: 'Bebas',
+  ringan: 'Ringan',
   sedang: 'Sedang',
-  buruk: 'Buruk (Kalkulus Berat)',
+  berat: 'Berat',
 }
 
-export const ohisBadgeClass: Record<OhisCategory, string> = {
-  baik: 'border-status-success/20 bg-status-success-bg text-status-success',
+export const calculusBadgeClass: Record<CalculusCategory, string> = {
+  bebas: 'border-status-success/20 bg-status-success-bg text-status-success',
+  ringan: 'border-status-info/20 bg-status-info-bg text-status-info',
   sedang: 'border-status-warning/20 bg-status-warning-bg text-status-warning',
-  buruk: 'border-status-danger/20 bg-status-danger-bg text-status-danger',
+  berat: 'border-status-danger/20 bg-status-danger-bg text-status-danger',
 }
 
-export const ohisProgressClass: Record<OhisCategory, string> = {
-  baik: 'bg-status-success',
+export const calculusProgressClass: Record<CalculusCategory, string> = {
+  bebas: 'bg-status-success',
+  ringan: 'bg-status-info',
   sedang: 'bg-status-warning',
-  buruk: 'bg-status-danger',
+  berat: 'bg-status-danger',
 }
 
-export const ohisAvatarClass: Record<OhisCategory | 'none', string> = {
-  baik: 'border border-primary-highlight bg-primary-surface text-primary',
-  sedang: 'border border-border-subtle bg-surface-container text-text-secondary',
-  buruk: 'border border-status-danger/20 bg-status-danger-bg text-status-danger',
+export const calculusAvatarClass: Record<CalculusCategory | 'none', string> = {
+  bebas: 'border border-primary-highlight bg-primary-surface text-primary',
+  ringan: 'border border-status-info/20 bg-status-info-bg text-status-info',
+  sedang: 'border border-status-warning/20 bg-status-warning-bg text-status-warning',
+  berat: 'border border-status-danger/20 bg-status-danger-bg text-status-danger',
   none: 'bg-surface-container-low text-text-muted',
 }
 

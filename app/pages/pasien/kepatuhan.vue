@@ -3,14 +3,14 @@ import type { Component } from 'vue'
 import type { CareTaskSession } from '~~/shared/schemas/patient-care.schema'
 import type { CareSessionFilter, CareTaskDto } from '~~/shared/types/care'
 import {
+  CALCULUS_TARGET_MAX,
   CARE_HEAT_WINDOW_DAYS,
   careGroupOf,
   careSessionLabel,
   careTaskSessionOrder,
-  OHIS_TARGET_MAX,
   STREAK_BONUS_DAYS,
 } from '~~/shared/types/care'
-import { ohisCategoryLabel } from '~~/shared/types/patient'
+import { calculusCategoryLabel } from '~~/shared/types/patient'
 import { CalendarDays, ChevronRight, ListChecks, RotateCcw, Smile, Sparkles, TriangleAlert } from 'lucide-vue-next'
 import { toast } from 'vue-sonner'
 import { useCareChecklistQuery, useToggleCareTaskMutation } from '~/composables/queries/usePatientCareQueries'
@@ -81,13 +81,15 @@ function pendingSessionLabel(pending: Record<CareTaskSession, number>) {
 const metricCards = computed<CareMetricCardView[]>(() => {
   const dto = checklist.value
   if (!dto) return []
-  const { weekly, today, streak, ohis } = dto.metrics
+  const { weekly, today, streak, calculus } = dto.metrics
   const pendingTotal = Math.max(0, today.total - today.done)
   const remainingSession = pendingSessionLabel(today.pendingBySession)
   const streakProgress = Math.min(100, (streak.days / STREAK_BONUS_DAYS) * 100)
-  const ohisProgress = ohis.current === null || ohis.current <= 0
+  const calculusProgress = calculus.current === null
     ? 0
-    : Math.min(100, Math.round((OHIS_TARGET_MAX / ohis.current) * 1000) / 10)
+    : calculus.targetMet
+      ? 100
+      : Math.min(100, Math.round((CALCULUS_TARGET_MAX / calculus.current) * 1000) / 10)
 
   return [
     {
@@ -130,16 +132,16 @@ const metricCards = computed<CareMetricCardView[]>(() => {
       footerRight: `${streak.days} hari 100% tuntas`,
     },
     {
-      label: 'Indeks OHI-S Pasca-Tindakan',
-      value: ohis.current === null ? '-' : ohis.current.toFixed(2),
+      label: 'Indeks Kalkulus (CI-S)',
+      value: calculus.current === null ? '-' : calculus.current.toFixed(2),
       icon: Smile,
-      progressPercent: ohisProgress,
-      progressClass: ohis.targetMet ? 'bg-status-success' : 'bg-primary-container',
-      caption: ohis.category ? `(${ohisCategoryLabel[ohis.category]})` : '(Belum dinilai)',
-      footerLeft: `Target < ${OHIS_TARGET_MAX.toFixed(2)} (Baik)`,
-      footerRight: ohis.delta === null || ohis.baseline === null
+      progressPercent: calculusProgress,
+      progressClass: calculus.targetMet ? 'bg-status-success' : 'bg-primary-container',
+      caption: calculus.category ? `(${calculusCategoryLabel[calculus.category]})` : '(Belum dinilai)',
+      footerLeft: `Target ≤ ${CALCULUS_TARGET_MAX.toFixed(2)} (Bebas/Ringan)`,
+      footerRight: calculus.delta === null || calculus.baseline === null
         ? 'Belum ada nilai awal program pemantauan.'
-        : `${ohis.delta > 0 ? '+' : ''}${ohis.delta.toFixed(2)} dari baseline ${ohis.baseline.toFixed(2)}`,
+        : `${calculus.delta > 0 ? '+' : ''}${calculus.delta.toFixed(2)} dari baseline ${calculus.baseline.toFixed(2)}`,
     },
   ]
 })
@@ -150,7 +152,7 @@ const selectedDateLabel = computed(() =>
 const summaryText = computed(() => {
   const dto = checklist.value
   if (!dto) return ''
-  return `Kepatuhan mingguan ${dto.metrics.weekly.percent} persen, tugas hari ini ${dto.metrics.today.done} dari ${dto.metrics.today.total} selesai, runtun disiplin ${dto.metrics.streak.days} hari, indeks OHI-S terkini ${dto.metrics.ohis.current ?? 'belum dinilai'}.`
+  return `Kepatuhan mingguan ${dto.metrics.weekly.percent} persen, tugas hari ini ${dto.metrics.today.done} dari ${dto.metrics.today.total} selesai, runtun disiplin ${dto.metrics.streak.days} hari, indeks CI-S terkini ${dto.metrics.calculus.current ?? 'belum dinilai'}.`
 })
 
 function toggleTask(task: CareTaskDto, done: boolean) {

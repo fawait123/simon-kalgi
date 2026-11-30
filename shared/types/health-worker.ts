@@ -86,6 +86,6 @@ export const employmentStatusLabel: Record<EmploymentStatus, string> = {
 
 export const accessLevelLabel: Record<AccessLevel, string> = {
   dokter: 'Dokter Gigi (Akses Penuh Pemeriksaan & Resep)',
-  perawat: 'Perawat Gigi (Pencatatan OHI-S & Skrining)',
+  perawat: 'Perawat Gigi (Pencatatan CI-S & Skrining)',
   admin: 'Admin Medis (Master Data)',
 }

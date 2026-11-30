@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import type { OhisCategory } from '@prisma/client'
 import type { MonitoringDetailDto } from '~~/shared/types/monitoring'
 import {
   CalendarClock,
@@ -11,12 +10,13 @@ import {
   ShieldCheck,
 } from 'lucide-vue-next'
 import { formatShortDateId, formatUtcLongDate, formatUtcShortDate, formatUtcTime } from '~/lib/format'
+import { calculusCategoryOf } from '~~/shared/types/examination'
 import {
   monitoringStatusBadgeClass,
   monitoringStatusDotClass,
   monitoringStatusLabel,
 } from '~~/shared/types/monitoring'
-import { ohisBadgeClass, ohisCategoryLabel } from '~~/shared/types/patient'
+import { calculusBadgeClass, calculusCategoryLabel } from '~~/shared/types/patient'
 
 const props = defineProps<{
   detail: MonitoringDetailDto | null
@@ -31,23 +31,14 @@ const emits = defineEmits<{
   retry: []
 }>()
 
-function categoryOf(score: number | null): OhisCategory | null {
-  if (score === null) return null
-  if (score <= 1.2) return 'baik'
-  if (score <= 3) return 'sedang'
-  return 'buruk'
-}
-
 function badgeClassOf(score: number | null) {
-  const category = categoryOf(score)
-  return category
-    ? ohisBadgeClass[category]
-    : 'border-border-subtle bg-surface-container-low text-text-muted'
+  return score === null
+    ? 'border-border-subtle bg-surface-container-low text-text-muted'
+    : calculusBadgeClass[calculusCategoryOf(score)]
 }
 
 function labelOf(score: number | null) {
-  const category = categoryOf(score)
-  return category ? ohisCategoryLabel[category] : 'Belum dinilai'
+  return score === null ? 'Belum dinilai' : calculusCategoryLabel[calculusCategoryOf(score)]
 }
 
 function scoreText(score: number | null) {
@@ -59,8 +50,6 @@ function reductionPercent(baseline: number | null, current: number | null) {
   return Math.round(((baseline - current) / baseline) * 100)
 }
 
-const debrisReduction = computed(() =>
-  reductionPercent(props.detail?.baseline.debrisIndex ?? null, props.detail?.current.debrisIndex ?? null))
 const calculusReduction = computed(() =>
   reductionPercent(props.detail?.baseline.calculusIndex ?? null, props.detail?.current.calculusIndex ?? null))
 
@@ -79,29 +68,13 @@ const nextVisitLabel = computed(() => {
 const quickTiles = computed(() => {
   const detail = props.detail
   if (!detail) return []
-  const baselineOhis = detail.baseline.ohisScore ?? 0
-  const currentOhis = detail.current.ohisScore ?? 0
   return [
     {
-      key: 'debris',
-      label: 'Debris Index (DI)',
-      baseline: scoreText(detail.baseline.debrisIndex),
-      current: scoreText(detail.current.debrisIndex),
-      reduction: debrisReduction.value,
-    },
-    {
       key: 'calculus',
-      label: 'Calculus Index (CI)',
+      label: 'Calculus Index (CI-S)',
       baseline: scoreText(detail.baseline.calculusIndex),
       current: scoreText(detail.current.calculusIndex),
       reduction: calculusReduction.value,
-    },
-    {
-      key: 'ohis',
-      label: 'OHI-S Total',
-      baseline: scoreText(baselineOhis || null),
-      current: scoreText(currentOhis || null),
-      reduction: reductionPercent(baselineOhis || null, currentOhis || null),
     },
   ]
 })
@@ -141,7 +114,7 @@ const quickTiles = computed(() => {
       <div class="flex flex-col gap-1">
         <span class="font-headline-sm text-headline-sm text-text-primary">Belum ada pasien yang dipilih</span>
         <p class="max-w-md font-body-md text-body-md text-text-secondary">
-          Pilih salah satu baris pada tabel monitoring untuk melihat timeline perkembangan OHI-S, catatan evaluasi
+          Pilih salah satu baris pada tabel monitoring untuk melihat timeline perkembangan CI-S, catatan evaluasi
           dokter, dan rencana kontrol berikutnya.
         </p>
       </div>
@@ -168,8 +141,8 @@ const quickTiles = computed(() => {
           <p class="font-body-sm text-body-sm text-text-secondary">
             {{ detail.programName }}
             <span v-if="detail.dpjp"> · DPJP: {{ detail.dpjp }}</span>
-            <span v-if="detail.current.ohisCategory">
-              · Kategori terakhir: {{ ohisCategoryLabel[detail.current.ohisCategory] }}
+            <span v-if="detail.current.calculusCategory">
+              · Kategori terakhir: {{ calculusCategoryLabel[detail.current.calculusCategory] }}
             </span>
           </p>
         </div>
@@ -199,7 +172,7 @@ const quickTiles = computed(() => {
           <div class="flex items-center gap-2">
             <History class="size-[18px] text-primary" aria-hidden="true" />
             <h3 class="font-label-md text-label-md font-bold uppercase tracking-wider text-text-primary">
-              Timeline Progres Kesehatan Gigi &amp; Mulut
+              Timeline Progres Kalkulus
             </h3>
           </div>
 
@@ -228,9 +201,9 @@ const quickTiles = computed(() => {
                 <div class="flex flex-wrap items-center gap-2">
                   <span
                     class="inline-flex items-center gap-1 rounded-md border px-2 py-0.5 font-label-sm text-label-sm font-semibold"
-                    :class="badgeClassOf(item.ohisScore)"
+                    :class="badgeClassOf(item.calculusIndex)"
                   >
-                    OHI-S {{ scoreText(item.ohisScore) }} · {{ labelOf(item.ohisScore) }}
+                    CI-S {{ scoreText(item.calculusIndex) }} · {{ labelOf(item.calculusIndex) }}
                   </span>
                   <span class="font-caption text-caption text-text-secondary">{{ item.clinicianName }}</span>
                 </div>

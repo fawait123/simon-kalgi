@@ -1,40 +1,45 @@
 <script setup lang="ts">
-import type { OhisCategory } from '@prisma/client'
+import type { CalculusCategory } from '~~/shared/schemas/patient.schema'
 import { CLINIC_WHATSAPP_URL } from '~~/shared/types/care'
 import { formatRelativeTimeId } from '~/lib/format'
 import { CalendarCheck } from 'lucide-vue-next'
 
 const props = defineProps<{
   firstName: string
-  ohisCategory: OhisCategory | null
+  calculusCategory: CalculusCategory | null
   updatedAt: string | null
   hasSchedule: boolean
 }>()
 
-const statusCopy: Record<OhisCategory | 'none', { label: string, badgeClass: string, dotClass: string }> = {
-  baik: {
-    label: 'Status Kebersihan Mulut: BAIK (Target Tercapai)',
+const statusCopy: Record<CalculusCategory | 'none', { label: string, badgeClass: string, dotClass: string }> = {
+  bebas: {
+    label: 'Status Kalkulus: BEBAS (Target Tercapai)',
     badgeClass: 'bg-status-success-bg text-status-success',
     dotClass: 'bg-status-success',
   },
+  ringan: {
+    label: 'Status Kalkulus: RINGAN (Perlu Perawatan Rutin)',
+    badgeClass: 'bg-status-info-bg text-status-info',
+    dotClass: 'bg-status-info',
+  },
   sedang: {
-    label: 'Status Kebersihan Mulut: SEDANG (Perlu Perawatan Rutin)',
+    label: 'Status Kalkulus: SEDANG (Perlu Pembersihan)',
     badgeClass: 'bg-status-warning-bg text-status-warning',
     dotClass: 'bg-status-warning',
   },
-  buruk: {
-    label: 'Status Kebersihan Mulut: BURUK (Perlu Tindakan Medis)',
+  berat: {
+    label: 'Status Kalkulus: BERAT (Perlu Tindakan Medis)',
     badgeClass: 'bg-status-danger-bg text-status-danger',
     dotClass: 'bg-status-danger',
   },
   none: {
-    label: 'Status Kebersihan Mulut: Belum Dinilai',
+    label: 'Status Kalkulus: Belum Dinilai',
     badgeClass: 'bg-surface-container text-text-secondary',
     dotClass: 'bg-text-muted',
   },
 }
 
-const status = computed(() => statusCopy[props.ohisCategory ?? 'none'])
+const status = computed(() => statusCopy[props.calculusCategory ?? 'none'])
 
 const greeting = computed(() => {
   const hour = new Date().getHours()
@@ -76,7 +81,7 @@ const whatsappHref = computed(() => {
           {{ greeting }}, {{ firstName }}
         </h1>
         <p class="font-body-md text-body-md leading-relaxed text-text-secondary">
-          Berikut rangkuman perkembangan kesehatan gigi dan gusi Anda. Progres pada modul pemantauan
+          Berikut rangkuman perkembangan kalkulus gigi Anda. Progres pada modul pemantauan
           klinik akan terisi otomatis setiap data kunjungan dan checklist Anda diperbarui.
         </p>
       </div>

@@ -2,8 +2,8 @@
 import type { PatientDto } from '~~/shared/types/patient'
 import { ChevronsUpDown, Search } from 'lucide-vue-next'
 import { refDebounced } from '@vueuse/core'
-import { ohisBadgeClass, ohisCategoryLabel } from '~~/shared/types/patient'
-import { formatScore } from '~~/shared/types/examination'
+import { calculusBadgeClass, calculusCategoryLabel } from '~~/shared/types/patient'
+import { calculusCategoryOf, formatScore } from '~~/shared/types/examination'
 import { usePatientsQuery } from '~/composables/queries/usePatientQueries'
 import { calcAge } from '~/lib/format'
 
@@ -20,7 +20,7 @@ const patientsQuery = usePatientsQuery(
     pageSize: 8,
     search: debouncedSearch.value || undefined,
     gender: 'all' as const,
-    ohis: 'all' as const,
+    ci: 'all' as const,
     sort: 'name_asc' as const,
   }),
   () => open.value,
@@ -37,6 +37,13 @@ function optionLabel(patient: PatientDto) {
   const age = calcAge(patient.birthDate)
   return `${patient.gender === 'L' ? 'Laki-laki' : 'Perempuan'}, ${age ?? 0} Thn`
 }
+
+const selectedCategory = computed(() => {
+  const index = draft.patient.value?.calculusIndex
+  return index === null || index === undefined ? null : calculusCategoryOf(index)
+})
+const selectedBadgeClass = computed(() => (selectedCategory.value ? calculusBadgeClass[selectedCategory.value] : ''))
+const selectedCategoryText = computed(() => (selectedCategory.value ? calculusCategoryLabel[selectedCategory.value] : ''))
 </script>
 
 <template>
@@ -69,12 +76,12 @@ function optionLabel(patient: PatientDto) {
 
         <span class="flex shrink-0 items-center gap-1.5">
           <span
-            v-if="draft.patient.value?.ohisCategory"
+            v-if="selectedCategory"
             class="rounded px-2 py-0.5 font-label-sm text-label-sm"
-            :class="ohisBadgeClass[draft.patient.value.ohisCategory]"
+            :class="selectedBadgeClass"
           >
-            OHI-S: {{ draft.patient.value.ohisScore === null ? '-' : formatScore(draft.patient.value.ohisScore) }}
-            {{ ohisCategoryLabel[draft.patient.value.ohisCategory] }}
+            CI-S: {{ draft.patient.value?.calculusIndex === null || draft.patient.value?.calculusIndex === undefined ? '-' : formatScore(draft.patient.value.calculusIndex) }}
+            {{ selectedCategoryText }}
           </span>
           <ChevronsUpDown class="size-[18px] text-text-muted" aria-hidden="true" />
         </span>

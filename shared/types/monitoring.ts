@@ -1,5 +1,6 @@
-import type { Gender, OhisCategory } from '@prisma/client'
+import type { Gender } from '@prisma/client'
 import type { MonitoringStatus, MonitoringTrendRange } from '~~/shared/schemas/monitoring.schema'
+import type { CalculusCategory } from '~~/shared/schemas/patient.schema'
 
 export type MonitoringTrend = 'down' | 'flat' | 'up'
 export type MonitoringHintTone = 'danger' | 'info' | 'muted' | 'success'
@@ -25,11 +26,11 @@ export interface MonitoringRowDto {
   checklistPercent: number
   lastVisitAt: string | null
   lastClinician: string | null
-  baselineOhisScore: number | null
-  currentOhisScore: number | null
+  baselineCalculusIndex: number | null
+  currentCalculusIndex: number | null
   deltaPercent: number | null
   trend: MonitoringTrend
-  ohisCategory: OhisCategory | null
+  calculusCategory: CalculusCategory | null
   scheduledVisitAt: string | null
   scheduledVisitNote: string | null
   scheduleHint: MonitoringScheduleHintDto | null
@@ -53,7 +54,7 @@ export interface MonitoringStatsDto {
   monitoredPatients: number
   complianceRate: number
   complianceLevel: 'rendah' | 'sedang' | 'tinggi'
-  improvedOhisPercent: number
+  improvedCalculusPercent: number
   needsAttention: number
   criticalPatients: number
   distribution: MonitoringDistributionDto[]
@@ -71,7 +72,6 @@ export interface MonitoringTrendDto {
   range: MonitoringTrendRange
   points: MonitoringTrendPointDto[]
   indicators: {
-    debrisReduction: number | null
     calculusReduction: number | null
     checklistCompliance: number
   }
@@ -82,13 +82,11 @@ export interface MonitoringTimelineItemDto {
   title: string
   visitDate: string
   clinicianName: string
-  ohisScore: number | null
+  calculusIndex: number | null
   note: string | null
 }
 
 export interface MonitoringScorePairDto {
-  ohisScore: number | null
-  debrisIndex: number | null
   calculusIndex: number | null
 }
 
@@ -108,7 +106,7 @@ export interface MonitoringDetailDto {
   reminderConfirmed: boolean
   reminderSentAt: string | null
   baseline: MonitoringScorePairDto
-  current: MonitoringScorePairDto & { ohisCategory: OhisCategory | null }
+  current: MonitoringScorePairDto & { calculusCategory: CalculusCategory | null }
   timeline: MonitoringTimelineItemDto[]
 }
 

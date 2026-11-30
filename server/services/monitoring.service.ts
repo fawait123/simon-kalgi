@@ -21,6 +21,7 @@ import {
   patientInitials,
   percentChangeFrom,
 } from '~~/shared/types/monitoring'
+import { calculusBandRange, calculusCategoryOf } from '~~/shared/types/examination'
 import { carePercentOf } from '~~/shared/types/care'
 import type {
   MonitoringDetailRecord,
@@ -149,7 +150,7 @@ function trendOf(deltaPercent: number | null) {
 function buildWhere(query: MonitoringListQuery): Prisma.PatientMonitoringWhereInput {
   const where: Prisma.PatientMonitoringWhereInput = {}
   if (query.status !== 'all') where.status = query.status
-  if (query.ohis !== 'all') where.patient = { ohisCategory: query.ohis }
+  if (query.ci !== 'all') where.patient = { calculusIndex: calculusBandRange(query.ci) }
 
   if (query.schedule !== 'all') {
     const start = new Date()
@@ -175,8 +176,8 @@ function mapRow(
   checklistPercent: number,
   now: Date,
 ): MonitoringRowDto {
-  const baseline = row.baselineOhisScore
-  const current = row.patient.ohisScore ?? latestVisit?.ohisScore ?? null
+  const baseline = row.baselineCalculusIndex
+  const current = row.patient.calculusIndex ?? latestVisit?.calculusIndex ?? null
   const deltaPercent = percentChangeFrom(baseline, current)
 
   return {
@@ -192,11 +193,11 @@ function mapRow(
     checklistPercent,
     lastVisitAt: isoOf(latestVisit?.visitDate ?? row.patient.lastVisitAt ?? null),
     lastClinician: latestVisit?.clinicianName ?? row.patient.nextVisitClinician ?? null,
-    baselineOhisScore: baseline,
-    currentOhisScore: current,
+    baselineCalculusIndex: baseline,
+    currentCalculusIndex: current,
     deltaPercent,
     trend: trendOf(deltaPercent),
-    ohisCategory: row.patient.ohisCategory ?? null,
+    calculusCategory: current === null ? null : calculusCategoryOf(current),
     scheduledVisitAt: isoOf(row.scheduledVisitAt),
     scheduledVisitNote: row.scheduledVisitNote,
     scheduleHint: buildScheduleHint(row.scheduledVisitAt, now),
@@ -235,7 +236,7 @@ function mapTimeline(visits: MonitoringDetailRecord['patient']['visits']): Monit
     title: visit.title,
     visitDate: visit.visitDate.toISOString(),
     clinicianName: visit.clinicianName,
-    ohisScore: visit.ohisScore,
+    calculusIndex: visit.calculusIndex,
     note: visit.note,
   }))
 }
@@ -316,15 +317,17 @@ export const monitoringService = {
     const complianceRate = total === 0 ? 0 : round1(checklistSum / total)
 
     const paired = snapshot.filter(
-      row => row.baselineOhisScore !== null && row.patient.ohisScore !== null,
+      row => row.baselineCalculusIndex !== null && row.patient.calculusIndex !== null,
     )
-    const improved = paired.filter(row => (row.patient.ohisScore ?? 0) < (row.baselineOhisScore ?? 0)).length
+    const improved = paired.filter(
+      row => (row.patient.calculusIndex ?? 0) < (row.baselineCalculusIndex ?? 0),
+    ).length
 
     return {
       monitoredPatients: total,
       complianceRate,
       complianceLevel: complianceRate >= 80 ? 'tinggi' : complianceRate >= 60 ? 'sedang' : 'rendah',
-      improvedOhisPercent: paired.length === 0 ? 0 : Math.round((improved / paired.length) * 100),
+      improvedCalculusPercent: paired.length === 0 ? 0 : Math.round((improved / paired.length) * 100),
       needsAttention: attention,
       criticalPatients: critical,
       distribution,
@@ -342,13 +345,13 @@ export const monitoringService = {
 
     const buckets = new Map<string, { sum: number, count: number }>()
     for (const visit of visits) {
-      if (visit.ohisScore === null)
+      if (visit.calculusIndex === null)
         continue
       const key = monthKey(visit.visitDate)
       if (key < monthKey(since))
         continue
       const bucket = buckets.get(key) ?? { sum: 0, count: 0 }
-      bucket.sum += visit.ohisScore
+      bucket.sum += visit.calculusIndex
       bucket.count += 1
       buckets.set(key, bucket)
     }
@@ -372,9 +375,6 @@ export const monitoringService = {
       range,
       points,
       indicators: {
-        debrisReduction: averageReduction(
-          snapshot.map(row => ({ baseline: row.baselineDebrisIndex, current: row.patient.debrisIndex })),
-        ),
         calculusReduction: averageReduction(
           snapshot.map(row => ({ baseline: row.baselineCalculusIndex, current: row.patient.calculusIndex })),
         ),
@@ -399,6 +399,7 @@ export const monitoringService = {
     const patient = record.patient
     const latestVisit = patient.visits[0]
     const checklistPercents = await checklistPercentByPatient([patientId], new Date())
+    const currentCalculusIndex = patient.calculusIndex ?? latestVisit?.calculusIndex ?? null
 
     return {
       patientId: record.patientId,
@@ -415,16 +416,12 @@ export const monitoringService = {
       scheduledVisitNote: record.scheduledVisitNote,
       reminderConfirmed: record.reminderConfirmed,
       reminderSentAt: isoOf(record.reminderSentAt),
-      baseline: {
-        ohisScore: record.baselineOhisScore,
-        debrisIndex: record.baselineDebrisIndex,
-        calculusIndex: record.baselineCalculusIndex,
-      },
+      baseline: { calculusIndex: record.baselineCalculusIndex },
       current: {
-        ohisScore: patient.ohisScore ?? latestVisit?.ohisScore ?? null,
-        debrisIndex: patient.debrisIndex,
-        calculusIndex: patient.calculusIndex,
-        ohisCategory: patient.ohisCategory ?? null,
+        calculusIndex: currentCalculusIndex,
+        calculusCategory: currentCalculusIndex === null
+          ? null
+          : calculusCategoryOf(currentCalculusIndex),
       },
       timeline: mapTimeline(patient.visits),
     }
@@ -456,8 +453,6 @@ export const monitoringService = {
         patientId: patient.id,
         programName: patient.monitoring?.programName ?? DEFAULT_MONITORING_PROGRAM,
         checklistPercent: 0,
-        baselineOhisScore: patient.ohisScore,
-        baselineDebrisIndex: patient.debrisIndex,
         baselineCalculusIndex: patient.calculusIndex,
       },
       patient: {

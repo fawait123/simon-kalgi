@@ -6,8 +6,8 @@ export const patientGenderSchema = z.enum(['L', 'P'], {
 export const bloodTypeSchema = z.enum(['A', 'B', 'AB', 'O'], {
   errorMap: () => ({ message: 'Pilih golongan darah' }),
 })
-export const ohisCategorySchema = z.enum(['baik', 'sedang', 'buruk'], {
-  errorMap: () => ({ message: 'Pilih kategori OHI-S' }),
+export const calculusCategorySchema = z.enum(['bebas', 'ringan', 'sedang', 'berat'], {
+  errorMap: () => ({ message: 'Pilih kategori kalkulus' }),
 })
 export const patientSortSchema = z.enum(['newest', 'name_asc', 'name_desc'], {
   errorMap: () => ({ message: 'Pilih urutan data' }),
@@ -51,7 +51,7 @@ export const patientListQuerySchema = z.object({
   pageSize: z.coerce.number().int().min(1).max(50).default(8),
   search: z.string().trim().max(100).optional(),
   gender: z.union([z.literal('all'), patientGenderSchema]).default('all'),
-  ohis: z.union([z.literal('all'), ohisCategorySchema]).default('all'),
+  ci: z.union([z.literal('all'), calculusCategorySchema]).default('all'),
   sort: patientSortSchema.default('newest'),
 })
 
@@ -59,5 +59,6 @@ export type CreatePatientInput = z.infer<typeof createPatientSchema>
 export type UpdatePatientInput = z.infer<typeof updatePatientSchema>
 export type PatientListQuery = z.output<typeof patientListQuerySchema>
 export type PatientGenderFilter = PatientListQuery['gender']
-export type PatientOhisFilter = PatientListQuery['ohis']
+export type PatientCalculusFilter = PatientListQuery['ci']
 export type PatientSort = PatientListQuery['sort']
+export type CalculusCategory = z.infer<typeof calculusCategorySchema>

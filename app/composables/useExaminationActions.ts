@@ -4,7 +4,6 @@ import type { PatientDto } from '~~/shared/types/patient'
 import { toast } from 'vue-sonner'
 import {
   useCreateExaminationMutation,
-  useExaminationLoader,
   useUpdateExaminationMutation,
 } from '~/composables/queries/useExaminationQueries'
 
@@ -12,10 +11,14 @@ export function useExaminationActions() {
   const draft = useExaminationForm()
   const createMutation = useCreateExaminationMutation()
   const updateMutation = useUpdateExaminationMutation()
-  const { fetchLatestExamination } = useExaminationLoader()
   const isSaving = computed(() => createMutation.isPending.value || updateMutation.isPending.value)
 
-  async function selectPatient(next: PatientDto | null) {
+  /**
+   * Memilih pasien selalu memulai pemeriksaan baru. Memuat pemeriksaan terakhir ke formulir
+   * akan mengisi `examinationId` dan membuat tombol simpan menimpa riwayat kunjungan lama.
+   * Untuk mengedit rekaman tersimpan, gunakan dialog "Riwayat Pasien".
+   */
+  function selectPatient(next: PatientDto | null) {
     if (!next) {
       draft.clearStoredDraft()
       draft.resetForm()
@@ -26,28 +29,16 @@ export function useExaminationActions() {
     draft.patient.value = next
     draft.examinationId.value = null
     draft.status.value = 'draft'
-    draft.loadingPatient.value = true
 
-    try {
-      const response = await fetchLatestExamination(next.id).catch(() => null)
-      const latest = response?.data
-      if (latest) {
-        draft.loadFromExam(latest)
-      }
-      else if (!draft.restoreStoredDraft()) {
-        draft.resetForm({ keepPatient: true })
-      }
-      draft.autosaveEnabled.value = true
-    }
-    finally {
-      draft.loadingPatient.value = false
-    }
+    if (!draft.restoreStoredDraft())
+      draft.resetForm({ keepPatient: true })
+    draft.autosaveEnabled.value = true
   }
 
   function applyTemplate() {
     draft.applyClinicalTemplate()
     toast('Template pemeriksaan standar dimuat.', {
-      description: 'Sesuaikan nilai debris, kalkulus, dan rencana tindakan dengan kondisi pasien.',
+      description: 'Sesuaikan nilai kalkulus dan rencana tindakan dengan kondisi pasien.',
     })
   }
 
@@ -93,6 +84,7 @@ export function useExaminationActions() {
           onSuccess: (response) => {
             draft.examinationId.value = response.data.id
             draft.status.value = status
+            draft.clearStoredDraft()
           },
         },
       )

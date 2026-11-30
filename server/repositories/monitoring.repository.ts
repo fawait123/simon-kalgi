@@ -7,8 +7,6 @@ export const monitoringSelect = {
   programName: true,
   status: true,
   checklistPercent: true,
-  baselineOhisScore: true,
-  baselineDebrisIndex: true,
   baselineCalculusIndex: true,
   scheduledVisitAt: true,
   scheduledVisitNote: true,
@@ -26,7 +24,7 @@ export const monitoringVisitSelect = {
   visitDate: true,
   title: true,
   clinicianName: true,
-  ohisScore: true,
+  calculusIndex: true,
   note: true,
 } satisfies Prisma.PatientVisitSelect
 
@@ -37,10 +35,7 @@ const monitoringPatientSelect = {
   birthDate: true,
   gender: true,
   phone: true,
-  ohisScore: true,
-  debrisIndex: true,
   calculusIndex: true,
-  ohisCategory: true,
   lastVisitAt: true,
   nextVisitClinician: true,
 } satisfies Prisma.PatientSelect
@@ -120,24 +115,16 @@ export const monitoringRepository = {
       select: {
         patientId: true,
         status: true,
-        baselineOhisScore: true,
-        baselineDebrisIndex: true,
         baselineCalculusIndex: true,
-        patient: {
-          select: {
-            ohisScore: true,
-            debrisIndex: true,
-            calculusIndex: true,
-          },
-        },
+        patient: { select: { calculusIndex: true } },
       },
     })
   },
 
   findVisitsSince(visitDate: Date) {
     return prisma.patientVisit.findMany({
-      where: { visitDate: { gte: visitDate }, ohisScore: { not: null } },
-      select: { visitDate: true, ohisScore: true },
+      where: { visitDate: { gte: visitDate }, calculusIndex: { not: null } },
+      select: { visitDate: true, calculusIndex: true },
     })
   },
 
@@ -172,8 +159,6 @@ export const monitoringRepository = {
         id: true,
         medicalRecordNo: true,
         fullName: true,
-        ohisScore: true,
-        debrisIndex: true,
         calculusIndex: true,
         monitoring: { select: { status: true, programName: true } },
       },
@@ -185,8 +170,6 @@ export const monitoringRepository = {
     args: {
       patientId: string
       programName: string
-      baselineOhisScore: number | null
-      baselineDebrisIndex: number | null
       baselineCalculusIndex: number | null
       scheduledVisitAt: Date | null
       scheduledVisitNote: string | null
@@ -200,8 +183,6 @@ export const monitoringRepository = {
         patientId: args.patientId,
         programName: args.programName,
         status: 'perlu_perhatian',
-        baselineOhisScore: args.baselineOhisScore,
-        baselineDebrisIndex: args.baselineDebrisIndex,
         baselineCalculusIndex: args.baselineCalculusIndex,
         scheduledVisitAt: args.scheduledVisitAt,
         scheduledVisitNote: args.scheduledVisitNote,

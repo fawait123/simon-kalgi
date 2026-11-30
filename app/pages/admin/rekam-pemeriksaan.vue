@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import type {
-  ExaminationOhisFilter,
+  ExaminationCalculusFilter,
   ExaminationRecordStatusFilter,
 } from '~~/shared/schemas/examination.schema'
 import type { ExaminationListItem } from '~~/shared/types/examination'
-import { ohisCategoryLabel } from '~~/shared/types/patient'
+import { calculusCategoryLabel } from '~~/shared/types/patient'
 import { refDebounced } from '@vueuse/core'
 import { ChevronRight, Plus } from 'lucide-vue-next'
 import { toast } from 'vue-sonner'
@@ -19,7 +19,7 @@ import { printExaminationResume } from '~/lib/print'
 definePageMeta({ layout: 'admin', title: 'Seluruh Rekam Medis Pasien' })
 
 const search = ref('')
-const ohis = ref<ExaminationOhisFilter>('all')
+const ci = ref<ExaminationCalculusFilter>('all')
 const recordStatus = ref<ExaminationRecordStatusFilter>('all')
 const period = ref('')
 const examinerId = ref('all')
@@ -34,7 +34,7 @@ const listQuery = useExaminationsQuery(
     pageSize: pageSize.value,
     status: 'all' as const,
     search: debouncedSearch.value || undefined,
-    ohis: ohis.value,
+    ci: ci.value,
     recordStatus: recordStatus.value,
     period: period.value || undefined,
     examinerId: examinerId.value === 'all' ? undefined : examinerId.value,
@@ -76,7 +76,7 @@ const deleteRow = ref<ExaminationListItem | null>(null)
 
 const { fetchExaminationDetail } = useExaminationLoader()
 
-watch([debouncedSearch, ohis, recordStatus, period, examinerId, pageSize], () => {
+watch([debouncedSearch, ci, recordStatus, period, examinerId, pageSize], () => {
   page.value = 1
 })
 
@@ -101,21 +101,21 @@ async function printRow(row: ExaminationListItem) {
   }
 }
 
-function filterFromDistribution(value: ExaminationOhisFilter) {
-  ohis.value = value
+function filterFromDistribution(value: ExaminationCalculusFilter) {
+  ci.value = value
   page.value = 1
   if (value === 'all') {
-    toast('Filter kategori OHI-S dilepas.', { description: 'Menampilkan seluruh arsip rekam medis.' })
+    toast('Filter kategori CI-S dilepas.', { description: 'Menampilkan seluruh arsip rekam medis.' })
     return
   }
-  toast(`Menampilkan rekam medis kategori ${ohisCategoryLabel[value].split(' ')[0]}.`, {
-    description: 'Segmen distribusi beban klinis terhubung langsung ke filter tabel.',
+  toast(`Menampilkan rekam medis kategori ${calculusCategoryLabel[value].split(' ')[0]}.`, {
+    description: 'Segmen distribusi beban kalkulus terhubung langsung ke filter tabel.',
   })
 }
 
 function resetFilters() {
   search.value = ''
-  ohis.value = 'all'
+  ci.value = 'all'
   recordStatus.value = 'all'
   period.value = ''
   examinerId.value = 'all'
@@ -146,8 +146,8 @@ function resetFilters() {
           </span>
         </div>
         <p class="max-w-3xl font-body-md text-body-md text-text-secondary">
-          Telusuri seluruh hasil evaluasi OHI-S dan rekomendasi perawatan pasien.
-          Filter sesuai kategori higiene, status tindakan, periode bulan, atau dokter pemeriksa.
+          Telusuri seluruh hasil evaluasi Calculus Index (CI-S) dan rekomendasi perawatan pasien.
+          Filter sesuai kategori kalkulus, status tindakan, periode bulan, atau dokter pemeriksa.
         </p>
       </div>
 
@@ -166,7 +166,7 @@ function resetFilters() {
     <div class="flex flex-col rounded-xl bg-surface-card shadow-sm">
       <ExaminationRecordFilterToolbar
         v-model:search="search"
-        v-model:ohis="ohis"
+        v-model:ci="ci"
         v-model:record-status="recordStatus"
         v-model:period="period"
         v-model:examiner-id="examinerId"
@@ -182,7 +182,7 @@ function resetFilters() {
         :is-pending="listQuery.isPending.value"
         :is-error="listQuery.isError.value"
         :error-text="errorText"
-        @view-ohis="openDetail"
+        @view-detail="openDetail"
         @print="printRow"
         @remove="deleteRow = $event; deleteOpen = true"
         @retry="() => listQuery.refetch()"
@@ -204,9 +204,9 @@ function resetFilters() {
       <ExaminationRecordGuideCard />
       <ExaminationRecordDistributionCard
         :stats="stats"
-        :active-ohis="ohis"
+        :active-ci="ci"
         :is-pending="statsQuery.isPending.value"
-        @filter-ohis="filterFromDistribution"
+        @filter-ci="filterFromDistribution"
       />
     </div>
 

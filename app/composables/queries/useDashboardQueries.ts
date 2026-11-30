@@ -51,7 +51,7 @@ export function useDashboardUpcomingControls() {
     page: 1,
     pageSize: UPCOMING_CONTROL_LIMIT,
     status: 'all',
-    ohis: 'all',
+    ci: 'all',
     schedule: 'week',
   }))
 

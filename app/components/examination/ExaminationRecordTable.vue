@@ -9,12 +9,13 @@ import {
   Trash2,
 } from 'lucide-vue-next'
 import {
+  calculusBands,
   examinationRecordStatusBadgeClass,
   examinationRecordStatusLabel,
   formatScore,
-  ohisBands,
+  planOfActionLabel,
 } from '~~/shared/types/examination'
-import { genderLabel, ohisBadgeClass, ohisCategoryLabel } from '~~/shared/types/patient'
+import { calculusBadgeClass, calculusCategoryLabel, genderLabel } from '~~/shared/types/patient'
 import { calcAge, formatDateId } from '~/lib/format'
 
 const props = defineProps<{
@@ -27,7 +28,7 @@ const props = defineProps<{
 }>()
 
 const emits = defineEmits<{
-  'view-ohis': [row: ExaminationListItem]
+  'view-detail': [row: ExaminationListItem]
   print: [row: ExaminationListItem]
   remove: [row: ExaminationListItem]
   retry: []
@@ -48,12 +49,12 @@ function entryTimeOf(row: ExaminationListItem) {
   return `Entri ${new Date(row.createdAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', hour12: false })}`
 }
 
-function ohisTextClassOf(row: ExaminationListItem) {
-  return ohisBands.find(band => band.category === row.ohisCategory)?.textClass ?? 'text-text-primary'
+function calculusTextClassOf(row: ExaminationListItem) {
+  return calculusBands.find(band => band.category === row.calculusCategory)?.textClass ?? 'text-text-primary'
 }
 
-function ohisBadgeClassOf(row: ExaminationListItem) {
-  return ohisBadgeClass[row.ohisCategory]
+function calculusBadgeClassOf(row: ExaminationListItem) {
+  return calculusBadgeClass[row.calculusCategory]
 }
 
 function findingOf(row: ExaminationListItem) {
@@ -61,11 +62,12 @@ function findingOf(row: ExaminationListItem) {
 }
 
 function planOf(row: ExaminationListItem) {
-  return row.planOfAction[0] ?? row.prescriptionNote ?? 'Belum ada rencana tindakan'
+  const first = row.planOfAction[0]
+  return first ? planOfActionLabel(first) : row.prescriptionNote ?? 'Belum ada rencana tindakan'
 }
 
 function planDetailOf(row: ExaminationListItem) {
-  const rest = row.planOfAction.slice(1).join('; ')
+  const rest = row.planOfAction.slice(1).map(planOfActionLabel).join('; ')
   if (rest)
     return rest
   return row.planOfAction.length > 0 ? 'Tindak tunggal pada sesi ini' : ''
@@ -99,8 +101,7 @@ function planDetailOf(row: ExaminationListItem) {
             <TableHead class="font-table-header text-table-header uppercase tracking-wider text-text-muted">Nama Pasien &amp; Profil</TableHead>
             <TableHead class="font-table-header text-table-header uppercase tracking-wider text-text-muted">Tanggal Evaluasi</TableHead>
             <TableHead class="font-table-header text-table-header uppercase tracking-wider text-text-muted">Dokter Pemeriksa</TableHead>
-            <TableHead class="text-center font-table-header text-table-header uppercase tracking-wider text-text-muted">Indeks DI / CI</TableHead>
-            <TableHead class="text-center font-table-header text-table-header uppercase tracking-wider text-text-muted">Skor OHI-S</TableHead>
+            <TableHead class="text-center font-table-header text-table-header uppercase tracking-wider text-text-muted">Skor CI-S</TableHead>
             <TableHead class="font-table-header text-table-header uppercase tracking-wider text-text-muted">Temuan Klinis</TableHead>
             <TableHead class="font-table-header text-table-header uppercase tracking-wider text-text-muted">Rekomendasi Klinis</TableHead>
             <TableHead class="text-center font-table-header text-table-header uppercase tracking-wider text-text-muted">Status</TableHead>
@@ -111,7 +112,7 @@ function planDetailOf(row: ExaminationListItem) {
         <TableBody>
           <template v-if="isPending">
             <TableRow v-for="index in skeletonRows" :key="`skeleton-${index}`" class="border-border-subtle">
-              <TableCell class="px-3" colspan="11">
+              <TableCell class="px-3" colspan="10">
                 <Skeleton class="h-10 w-full" />
               </TableCell>
             </TableRow>
@@ -161,19 +162,12 @@ function planDetailOf(row: ExaminationListItem) {
               </TableCell>
 
               <TableCell class="align-top text-center whitespace-nowrap">
-                <div class="flex flex-col items-center">
-                  <span class="font-mono text-[12px] text-text-secondary">DI: <strong class="text-text-primary">{{ formatScore(row.debrisIndex) }}</strong></span>
-                  <span class="font-mono text-[12px] text-text-secondary">CI: <strong class="text-text-primary">{{ formatScore(row.calculusIndex) }}</strong></span>
-                </div>
-              </TableCell>
-
-              <TableCell class="align-top text-center whitespace-nowrap">
                 <div class="inline-flex flex-col items-center gap-1">
-                  <span class="font-metric-display text-[15px] font-bold" :class="ohisTextClassOf(row)">
-                    {{ formatScore(row.ohisScore) }}
+                  <span class="font-metric-display text-[15px] font-bold" :class="calculusTextClassOf(row)">
+                    {{ formatScore(row.calculusIndex) }}
                   </span>
-                  <span class="rounded border px-2 py-0.5 font-label-sm text-label-sm font-semibold" :class="ohisBadgeClassOf(row)">
-                    {{ ohisCategoryLabel[row.ohisCategory] }}
+                  <span class="rounded border px-2 py-0.5 font-label-sm text-label-sm font-semibold" :class="calculusBadgeClassOf(row)">
+                    {{ calculusCategoryLabel[row.calculusCategory] }}
                   </span>
                 </div>
               </TableCell>
@@ -215,7 +209,7 @@ function planDetailOf(row: ExaminationListItem) {
                     <DropdownMenuLabel class="font-table-header text-table-header uppercase tracking-wider text-text-muted">
                       Aksi Rekam {{ row.patient.medicalRecordNo }}
                     </DropdownMenuLabel>
-                    <DropdownMenuItem class="gap-2.5 rounded font-body-sm text-body-sm" @select="emits('view-ohis', row)">
+                    <DropdownMenuItem class="gap-2.5 rounded font-body-sm text-body-sm" @select="emits('view-detail', row)">
                       <SquareChartGantt class="size-[18px] text-text-secondary" aria-hidden="true" />
                       Lihat Detail Rekam Medis
                     </DropdownMenuItem>
@@ -238,7 +232,7 @@ function planDetailOf(row: ExaminationListItem) {
           </template>
 
           <TableRow v-if="!isPending && rows.length === 0" class="border-border-subtle">
-            <TableCell colspan="11" class="px-3 py-space-2xl">
+            <TableCell colspan="10" class="px-3 py-space-2xl">
               <div class="flex flex-col items-center gap-space-sm text-center">
                 <span class="flex size-12 items-center justify-center rounded-xl bg-surface-container-low text-text-muted">
                   <SearchX class="size-6" aria-hidden="true" />

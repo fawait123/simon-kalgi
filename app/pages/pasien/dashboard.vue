@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import type { Component } from 'vue'
-import type { OhisCategory } from '@prisma/client'
+import type { CalculusCategory } from '~~/shared/schemas/patient.schema'
 import type { CareTaskDto } from '~~/shared/types/care'
-import { ohisCategoryLabel, ohisProgressClass } from '~~/shared/types/patient'
-import { OHIS_TARGET_MAX } from '~~/shared/types/care'
-import { CalendarClock, ListChecks, RotateCcw, ShieldCheck, Sparkles, TriangleAlert } from 'lucide-vue-next'
+import { calculusCategoryLabel, calculusProgressClass } from '~~/shared/types/patient'
+import { CALCULUS_TARGET_MAX } from '~~/shared/types/care'
+import { calculusCategoryOf } from '~~/shared/types/examination'
+import { CalendarClock, ListChecks, RotateCcw, ShieldCheck, TriangleAlert } from 'lucide-vue-next'
 import { useCareChecklistQuery, useToggleCareTaskMutation } from '~/composables/queries/usePatientCareQueries'
 import { usePatientProfileQuery } from '~/composables/queries/usePatientProfileQueries'
 import { usePatientExamDetailQuery, usePatientExamSessionsQuery } from '~/composables/queries/usePatientRecordQueries'
@@ -47,8 +48,8 @@ const errorText = computed(() =>
 
 const firstName = computed(() => profile.value?.fullName.split(/\s+/)[0] ?? 'Pasien')
 
-const ohisCategory = computed<OhisCategory | null>(
-  () => checklist.value?.metrics.ohis.category ?? profile.value?.ohisCategory ?? null)
+const calculusCategory = computed<CalculusCategory | null>(
+  () => checklist.value?.metrics.calculus.category ?? profile.value?.calculusCategory ?? null)
 
 function daysUntil(iso: string | null) {
   if (!iso) return null
@@ -61,42 +62,20 @@ function daysUntil(iso: string | null) {
 
 const nextVisitDays = computed(() => daysUntil(profile.value?.nextVisitAt ?? null))
 
-function calculusBand(score: number) {
-  if (score <= 0) return { text: 'Bersih', barClass: 'bg-status-success' }
-  if (score <= 1) return { text: 'Terkontrol', barClass: 'bg-status-success' }
-  if (score <= 2) return { text: 'Perlu Perhatian', barClass: 'bg-status-warning' }
-  return { text: 'Berat', barClass: 'bg-status-danger' }
-}
-
 const metricCards = computed<DashboardMetricCardView[]>(() => {
   const cards: DashboardMetricCardView[] = []
 
-  const ohis = checklist.value?.metrics.ohis ?? null
-  const score = ohis?.current ?? profile.value?.ohisScore ?? null
-  const category = ohisCategory.value
-  cards.push({
-    label: 'Indeks Kebersihan Gigi (OHI-S)',
-    value: score === null ? '-' : score.toFixed(2),
-    icon: Sparkles,
-    progressPercent: score === null ? 0 : Math.min(100, (score / 6) * 100),
-    progressClass: category ? ohisProgressClass[category] : undefined,
-    caption: category ? `Skor ${ohisCategoryLabel[category]}` : 'Belum dinilai',
-    trend: ohis?.delta != null && ohis.delta < 0
-      ? { text: `Membaik ${ohis.delta.toFixed(2)}`, direction: 'up' }
-      : undefined,
-    footerLeft: `Target < ${OHIS_TARGET_MAX.toFixed(2)} (Baik)`,
-    footerRight: ohis?.baseline != null ? `Baseline ${ohis.baseline.toFixed(2)}` : undefined,
-  })
-
-  const calculus = detail.value?.calculusIndex ?? null
-  const band = calculus === null ? null : calculusBand(calculus)
+  const calculus = detail.value?.calculusIndex ?? checklist.value?.metrics.calculus.current ?? null
+  const category = calculus === null ? null : calculusCategoryOf(calculus)
   cards.push({
     label: 'Status Karang Gigi (Kalkulus)',
-    value: band?.text ?? 'Menunggu Data',
+    value: category ? calculusCategoryLabel[category] : 'Menunggu Data',
     icon: ShieldCheck,
     progressPercent: calculus === null ? 0 : Math.min(100, (calculus / 3) * 100),
-    progressClass: band?.barClass,
-    caption: calculus === null ? undefined : `Skor CI-S ${calculus.toFixed(2)}`,
+    progressClass: category ? calculusProgressClass[category] : undefined,
+    caption: calculus === null
+      ? `Target CI-S ≤ ${CALCULUS_TARGET_MAX.toFixed(2)}`
+      : `Skor CI-S ${calculus.toFixed(2)}`,
     footerLeft: 'Tindakan terakhir:',
     footerRight: sessions.value[0] ? formatShortDateId(sessions.value[0].examDate) : 'Belum ada',
   })
@@ -174,14 +153,14 @@ function toggleTask(task: CareTaskDto, done: boolean) {
     <template v-else>
       <PatientDashboardGreetingCard
         :first-name="firstName"
-        :ohis-category="ohisCategory"
+        :calculus-category="calculusCategory"
         :updated-at="profile?.updatedAt ?? null"
         :has-schedule="Boolean(profile?.nextVisitAt)"
       />
 
-      <div class="grid gap-space-md sm:grid-cols-2 xl:grid-cols-4">
+      <div class="grid gap-space-md sm:grid-cols-2 xl:grid-cols-3">
         <template v-if="isLoading">
-          <Skeleton v-for="row in 4" :key="row" class="h-44 w-full rounded-xl" />
+          <Skeleton v-for="row in 3" :key="row" class="h-44 w-full rounded-xl" />
         </template>
         <template v-else>
           <PatientCareMetricCard v-for="card in metricCards" :key="card.label" v-bind="card" />

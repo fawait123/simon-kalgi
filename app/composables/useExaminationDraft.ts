@@ -7,22 +7,23 @@ import type {
   IndexSurface,
   ScalingType,
 } from '~~/shared/schemas/examination.schema'
-import type { ExaminationDetailDto } from '~~/shared/types/examination'
+import type { ExaminationDetailDto, PlanOfAction } from '~~/shared/types/examination'
 import type { PatientDto } from '~~/shared/types/patient'
 import {
+  calculusBands,
+  calculusCategoryOf,
+  calculusIndexTeeth,
   mucosaOptions,
-  ohisBands,
-  ohisCategoryOf,
-  ohisIndexTeeth,
   roundScore,
 } from '~~/shared/types/examination'
+
+const VALID_PLAN_CODES = ['edukasi', 'scaling'] as const
 
 export interface IndexToothDraftState {
   fdiNumber: number
   jaw: string
   label: string
   surface: IndexSurface
-  debrisValue: number
   calculusValue: number
 }
 
@@ -69,7 +70,7 @@ function todayInputValue() {
 }
 
 function defaultIndexScores(): IndexToothDraftState[] {
-  return ohisIndexTeeth.map(tooth => ({ ...tooth, debrisValue: 0, calculusValue: 0 }))
+  return calculusIndexTeeth.map(tooth => ({ ...tooth, calculusValue: 0 }))
 }
 
 function clockTime() {
@@ -109,19 +110,15 @@ export function createExaminationDraft() {
   const nextVisitNote = ref('')
   const savedDraftAt = ref<string | null>(null)
   const autosaveEnabled = ref(false)
-  const loadingPatient = ref(false)
 
-  const debrisSum = computed(() => indexScores.value.reduce((total, row) => total + row.debrisValue, 0))
   const calculusSum = computed(() =>
     indexScores.value.reduce((total, row) => total + row.calculusValue, 0),
   )
-  const divisor = computed(() => indexScores.value.length || ohisIndexTeeth.length)
-  const debrisIndex = computed(() => roundScore(debrisSum.value / divisor.value))
+  const divisor = computed(() => indexScores.value.length || calculusIndexTeeth.length)
   const calculusIndex = computed(() => roundScore(calculusSum.value / divisor.value))
-  const ohisScore = computed(() => roundScore(debrisIndex.value + calculusIndex.value))
-  const ohisCategory = computed(() => ohisCategoryOf(ohisScore.value))
+  const calculusCategory = computed(() => calculusCategoryOf(calculusIndex.value))
   const activeBand = computed(
-    () => ohisBands.find(band => band.category === ohisCategory.value) ?? ohisBands[0],
+    () => calculusBands.find(band => band.category === calculusCategory.value) ?? calculusBands[0],
   )
 
   const canSave = computed(() =>
@@ -131,7 +128,7 @@ export function createExaminationDraft() {
   )
 
   function storageKey() {
-    return patient.value ? `dentacare:examination-draft:${patient.value.id}` : null
+    return patient.value ? `dentacare:examination-draft:v2:${patient.value.id}` : null
   }
 
   function serialize(): StoredExaminationDraft {
@@ -169,14 +166,22 @@ export function createExaminationDraft() {
     heartRate.value = stored.heartRate ?? ''
     heartRhythm.value = stored.heartRhythm ?? 'reguler'
     indexScores.value = stored.indexScores?.length
-      ? stored.indexScores
+      ? calculusIndexTeeth.map((spec) => {
+          const saved = stored.indexScores?.find(row => row.fdiNumber === spec.fdiNumber)
+          return saved
+            ? { ...spec, surface: saved.surface, calculusValue: saved.calculusValue ?? 0 }
+            : { ...spec, calculusValue: 0 }
+        })
       : defaultIndexScores()
     gingivaCondition.value = stored.gingivaCondition ?? ''
     mobilityDegree.value = stored.mobilityDegree ?? 0
     mucosaCondition.value = stored.mucosaCondition ?? (mucosaOptions[0] ?? '')
     prescriptionNote.value = stored.prescriptionNote ?? ''
     hygieneDiagnosis.value = stored.hygieneDiagnosis ?? ''
-    planOfAction.value = stored.planOfAction ?? []
+    planOfAction.value = (stored.planOfAction ?? []).filter(
+      (code): code is (typeof VALID_PLAN_CODES)[number] =>
+        (VALID_PLAN_CODES as readonly string[]).includes(code),
+    )
     scalingPerformed.value = stored.scalingPerformed ?? false
     scalingType.value = stored.scalingType ?? 'supragingiva'
     scalingQuadrants.value = stored.scalingQuadrants ?? 'Seluruh kuadran'
@@ -205,6 +210,12 @@ export function createExaminationDraft() {
       return false
     try {
       const parsed = JSON.parse(raw) as Partial<StoredExaminationDraft>
+      // Draf yang sudah tertaut ke rekaman server bukan pemeriksaan baru. Mengembalikannya
+      // berisiko menyalin data kunjungan lama, jadi dibuang; rekaman bisa dibuka via Riwayat Pasien.
+      if (parsed.examinationId) {
+        localStorage.removeItem(key)
+        return false
+      }
       applyStored(parsed)
       savedDraftAt.value = parsed.savedAt ?? null
       return true
@@ -219,7 +230,7 @@ export function createExaminationDraft() {
   watchDebounced(
     snapshot,
     () => {
-      if (!import.meta.client || !autosaveEnabled.value)
+      if (!import.meta.client || !autosaveEnabled.value || examinationId.value)
         return
       const key = storageKey()
       if (!key)
@@ -265,18 +276,16 @@ export function createExaminationDraft() {
     gingivaCondition.value = 'Gingivitis Marginal, edema ringan, BOP (Bleeding on Probing) (+)'
     mobilityDegree.value = 0
     mucosaCondition.value = 'Normal, Tidak ada lesi'
-    indexScores.value = defaultIndexScores().map(row => ({ ...row, debrisValue: 1, calculusValue: 1 }))
+    indexScores.value = defaultIndexScores().map(row => ({ ...row, calculusValue: 1 }))
     hygieneDiagnosis.value
       = 'Kalkulus derajat sedang dengan gingivitis lokal. Diindikasikan scaling & root planing serta profilaksis dental.'
-    planOfAction.value = [
-      'Scaling & Root Planing Rahang Atas & Bawah (Kode: DT-04)',
-      'Edukasi Teknik Menyikat Gigi (Bass Technique & Dental Floss)',
-    ]
+    planOfAction.value = ['scaling', 'edukasi']
+    scalingPerformed.value = true
   }
 
-  function setIndexValue(fdiNumber: number, kind: 'debris' | 'calculus', value: number) {
+  function setIndexValue(fdiNumber: number, value: number) {
     indexScores.value = indexScores.value.map(row =>
-      row.fdiNumber === fdiNumber ? { ...row, [kind === 'debris' ? 'debrisValue' : 'calculusValue']: value } : row,
+      row.fdiNumber === fdiNumber ? { ...row, calculusValue: value } : row,
     )
   }
 
@@ -286,10 +295,13 @@ export function createExaminationDraft() {
     )
   }
 
-  function togglePlan(label: string) {
-    planOfAction.value = planOfAction.value.includes(label)
-      ? planOfAction.value.filter(item => item !== label)
-      : [...planOfAction.value, label]
+  function togglePlan(code: string) {
+    const selected = planOfAction.value.includes(code)
+    planOfAction.value = selected
+      ? planOfAction.value.filter(item => item !== code)
+      : [...planOfAction.value, code]
+    if (code === 'scaling')
+      scalingPerformed.value = !selected
   }
 
   function loadFromExam(exam: ExaminationDetailDto) {
@@ -301,16 +313,15 @@ export function createExaminationDraft() {
     bloodPressure.value = exam.bloodPressure ?? ''
     heartRate.value = exam.heartRate === null ? '' : String(exam.heartRate)
     heartRhythm.value = exam.heartRhythm
-    indexScores.value = ohisIndexTeeth.map((spec) => {
+    indexScores.value = calculusIndexTeeth.map((spec) => {
       const saved = exam.indexScores.find(row => row.fdiNumber === spec.fdiNumber)
       return saved
         ? {
             ...spec,
             surface: saved.surface,
-            debrisValue: saved.debrisValue,
             calculusValue: saved.calculusValue,
           }
-        : { ...spec, debrisValue: 0, calculusValue: 0 }
+        : { ...spec, calculusValue: 0 }
     })
     gingivaCondition.value = exam.gingivaCondition
     mobilityDegree.value = exam.mobilityDegree
@@ -343,7 +354,6 @@ export function createExaminationDraft() {
       indexScores: indexScores.value.map(row => ({
         fdiNumber: row.fdiNumber,
         surface: row.surface,
-        debrisValue: row.debrisValue,
         calculusValue: row.calculusValue,
       })),
       gingivaCondition: gingivaCondition.value.trim(),
@@ -351,7 +361,7 @@ export function createExaminationDraft() {
       mucosaCondition: mucosaCondition.value.trim(),
       prescriptionNote: prescriptionNote.value.trim() || undefined,
       hygieneDiagnosis: hygieneDiagnosis.value.trim() || undefined,
-      planOfAction: planOfAction.value,
+      planOfAction: planOfAction.value.filter((code): code is PlanOfAction => code === 'edukasi' || code === 'scaling'),
       scalingPerformed: scalingPerformed.value,
       scalingType: scalingPerformed.value ? scalingType.value : undefined,
       scalingQuadrants: scalingPerformed.value
@@ -391,13 +401,9 @@ export function createExaminationDraft() {
     nextVisitNote,
     savedDraftAt,
     autosaveEnabled,
-    loadingPatient,
-    debrisSum,
     calculusSum,
-    debrisIndex,
     calculusIndex,
-    ohisScore,
-    ohisCategory,
+    calculusCategory,
     activeBand,
     canSave,
     applyClinicalTemplate,

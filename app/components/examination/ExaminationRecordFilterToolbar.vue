@@ -1,17 +1,17 @@
 <script setup lang="ts">
 import type {
-  ExaminationOhisFilter,
+  ExaminationCalculusFilter,
   ExaminationRecordStatusFilter,
 } from '~~/shared/schemas/examination.schema'
 import { RotateCcw, Search, X } from 'lucide-vue-next'
 import {
+  calculusBands,
   examinationRecordStatusFilterOptions,
   examinationRecordStatusLabel,
-  ohisBands,
 } from '~~/shared/types/examination'
 
 const search = defineModel<string>('search', { required: true })
-const ohis = defineModel<ExaminationOhisFilter>('ohis', { required: true })
+const ci = defineModel<ExaminationCalculusFilter>('ci', { required: true })
 const recordStatus = defineModel<ExaminationRecordStatusFilter>('recordStatus', { required: true })
 const period = defineModel<string>('period', { required: true })
 /** 'all' dipakai sebagai nilai "semua dokter" karena Radix Select menolak value string kosong. */
@@ -24,9 +24,9 @@ const props = defineProps<{
 
 const emits = defineEmits<{ reset: [] }>()
 
-const ohisOptions = [
-  { value: 'all' as const, label: 'Status OHI-S: Semua' },
-  ...ohisBands.map(band => ({ value: band.category, label: `OHI-S: ${band.label}` })),
+const ciOptions = [
+  { value: 'all' as const, label: 'Kategori CI-S: Semua' },
+  ...calculusBands.map(band => ({ value: band.category, label: `CI-S: ${band.label}` })),
 ]
 
 const recordStatusOptions = [
@@ -49,9 +49,9 @@ const activeTags = computed(() => {
   if (period.value)
     tags.push({ key: 'period', label: `Periode: ${formatPeriod(period.value)}`, clear: () => period.value = '' })
 
-  const band = ohisBands.find(item => item.category === ohis.value)
+  const band = calculusBands.find(item => item.category === ci.value)
   if (band)
-    tags.push({ key: 'ohis', label: `OHI-S: ${band.label}`, clear: () => ohis.value = 'all' })
+    tags.push({ key: 'ci', label: `CI-S: ${band.label}`, clear: () => ci.value = 'all' })
 
   if (recordStatus.value !== 'all') {
     tags.push({
@@ -90,12 +90,12 @@ const activeTags = computed(() => {
       </div>
 
       <div class="lg:col-span-2">
-        <Select v-model="ohis">
-          <SelectTrigger id="record-ohis-filter" class="h-10 bg-bg-canvas font-body-sm text-body-sm text-text-secondary" aria-label="Filter kategori OHI-S">
-            <SelectValue placeholder="Status OHI-S: Semua" />
+        <Select v-model="ci">
+          <SelectTrigger id="record-ci-filter" class="h-10 bg-bg-canvas font-body-sm text-body-sm text-text-secondary" aria-label="Filter kategori CI-S">
+            <SelectValue placeholder="Kategori CI-S: Semua" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem v-for="option in ohisOptions" :key="option.value" :value="option.value">
+            <SelectItem v-for="option in ciOptions" :key="option.value" :value="option.value">
               {{ option.label }}
             </SelectItem>
           </SelectContent>

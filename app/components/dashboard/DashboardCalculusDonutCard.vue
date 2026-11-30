@@ -1,19 +1,20 @@
 <script setup lang="ts">
-import type { OhisCategory } from '@prisma/client'
 import type { ChartConfig } from '~/components/ui/chart'
+import type { CalculusCategory } from '~~/shared/schemas/patient.schema'
 import type { DashboardSummaryDto } from '~~/shared/types/dashboard'
 import { ChartContainer } from '~/components/ui/chart'
 import { VisDonut, VisSingleContainer } from '@unovis/vue'
 import { CircleAlert, Info } from 'lucide-vue-next'
-import { formatScore, ohisBands } from '~~/shared/types/examination'
+import { calculusBands, formatScore } from '~~/shared/types/examination'
+import { calculusCategoryLabel } from '~~/shared/types/patient'
 
 const props = defineProps<{
-  ohis?: DashboardSummaryDto['ohis'] | null
+  calculus?: DashboardSummaryDto['calculus'] | null
   isPending?: boolean
 }>()
 
 interface DonutDatum {
-  category: OhisCategory
+  category: CalculusCategory
   count: number
   percent: number
   fill: string
@@ -22,48 +23,45 @@ interface DonutDatum {
 }
 
 const chartConfig = {
-  baik: { label: 'Baik', color: 'var(--color-status-success)' },
+  bebas: { label: 'Bebas', color: 'var(--color-status-success)' },
+  ringan: { label: 'Ringan', color: 'var(--color-status-info)' },
   sedang: { label: 'Sedang', color: 'var(--color-status-warning)' },
-  buruk: { label: 'Buruk', color: 'var(--color-status-danger)' },
+  berat: { label: 'Berat', color: 'var(--color-status-danger)' },
 } satisfies ChartConfig
 
-const shortLabel: Record<OhisCategory, string> = {
-  baik: 'Baik',
-  sedang: 'Sedang',
-  buruk: 'Buruk',
-}
-
-const legendDotClass: Record<OhisCategory, string> = {
-  baik: 'bg-status-success',
+const legendDotClass: Record<CalculusCategory, string> = {
+  bebas: 'bg-status-success',
+  ringan: 'bg-status-info',
   sedang: 'bg-status-warning',
-  buruk: 'bg-status-danger',
+  berat: 'bg-status-danger',
 }
 
-const centerTextClass: Record<OhisCategory, string> = {
-  baik: 'text-status-success',
+const centerTextClass: Record<CalculusCategory, string> = {
+  bebas: 'text-status-success',
+  ringan: 'text-status-info',
   sedang: 'text-status-warning',
-  buruk: 'text-status-danger',
+  berat: 'text-status-danger',
 }
 
-/** Label band OHI-S sudah memuat rentang skor, mis. `Baik (0.0 - 1.2)`. */
-const bandOf: Record<OhisCategory, (typeof ohisBands)[number]> = ohisBands.reduce(
+/** Label band CI-S sudah memuat rentang skor, mis. `Ringan (0.01 - 0.60)`. */
+const bandOf: Record<CalculusCategory, (typeof calculusBands)[number]> = calculusBands.reduce(
   (acc, band) => ({ ...acc, [band.category]: band }),
-  {} as Record<OhisCategory, (typeof ohisBands)[number]>,
+  {} as Record<CalculusCategory, (typeof calculusBands)[number]>,
 )
 
 const donutData = computed<DonutDatum[]>(() =>
-  (props.ohis?.segments ?? []).map(segment => ({
+  (props.calculus?.segments ?? []).map(segment => ({
     ...segment,
     fill: `var(--color-${segment.category})`,
-    label: shortLabel[segment.category],
+    label: calculusCategoryLabel[segment.category],
     rangeLabel: bandOf[segment.category].label,
   })),
 )
 
 const totalCount = computed(() => donutData.value.reduce((sum, item) => sum + item.count, 0))
 
-const averageScore = computed(() => props.ohis?.averageScore ?? 0)
-const averageCategory = computed<OhisCategory>(() => props.ohis?.averageCategory ?? 'baik')
+const averageScore = computed(() => props.calculus?.averageScore ?? 0)
+const averageCategory = computed<CalculusCategory>(() => props.calculus?.averageCategory ?? 'bebas')
 
 const valueOf = (datum: DonutDatum) => datum.count
 const colorOf = (datum: DonutDatum) => datum.fill
@@ -74,20 +72,20 @@ const colorOf = (datum: DonutDatum) => datum.fill
     class="flex h-full flex-col gap-space-md rounded-xl bg-surface-card p-space-md shadow-sm lg:col-span-5 xl:col-span-4">
     <div class="flex items-start justify-between gap-2">
       <div>
-        <h2 class="text-headline-sm text-text-primary">Status OHI-S Klinik</h2>
-        <p class="text-caption text-text-muted">Distribusi Simplified Oral Hygiene Index</p>
+        <h2 class="text-headline-sm text-text-primary">Distribusi Kalkulus Klinik</h2>
+        <p class="text-caption text-text-muted">Sebaran skor CI-S pada pemeriksaan final</p>
       </div>
       <Tooltip>
         <TooltipTrigger as-child>
           <button
 type="button"
             class="flex size-8 cursor-pointer items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-surface-container-low hover:text-text-secondary"
-            aria-label="Penjelasan perhitungan skor OHI-S">
+            aria-label="Penjelasan perhitungan skor CI-S">
             <Info class="size-4" aria-hidden="true" />
           </button>
         </TooltipTrigger>
         <TooltipContent side="left" class="max-w-64">
-          <p>Rata-rata dihitung berbobot dari skor OHI-S seluruh pemeriksaan final (DI-S + CI-S).</p>
+          <p>Rata-rata CI-S dihitung dari 6 gigi indeks pada seluruh pemeriksaan final (skala 0–3).</p>
         </TooltipContent>
       </Tooltip>
     </div>
@@ -119,14 +117,14 @@ type="button"
           </span>
           <span class="text-metric-display text-text-primary">{{ formatScore(averageScore) }}</span>
           <span class="text-label-md font-semibold" :class="centerTextClass[averageCategory]">
-            {{ shortLabel[averageCategory] }}
+            {{ calculusCategoryLabel[averageCategory] }}
           </span>
         </div>
       </div>
 
       <p class="sr-only">
-        Rata-rata skor OHI-S klinik {{ formatScore(averageScore) }} dengan kategori
-        {{ shortLabel[averageCategory] }} dari {{ totalCount }} pemeriksaan final. Distribusi:
+        Rata-rata skor CI-S klinik {{ formatScore(averageScore) }} dengan kategori
+        {{ calculusCategoryLabel[averageCategory] }} dari {{ totalCount }} pemeriksaan final. Distribusi:
         <span v-for="segment in donutData" :key="`sr-${segment.category}`">
           {{ segment.label }} {{ segment.count }} pemeriksaan ({{ segment.percent }}%).
         </span>

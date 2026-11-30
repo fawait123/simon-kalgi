@@ -1,4 +1,5 @@
-import type { BloodType, ControlPriority, Gender, OhisCategory } from '@prisma/client'
+import type { BloodType, ControlPriority, Gender } from '@prisma/client'
+import type { CalculusCategory } from '~~/shared/schemas/patient.schema'
 
 export interface PatientProfileDto {
   id: string
@@ -17,8 +18,8 @@ export interface PatientProfileDto {
   allergyAntibiotics: boolean
   hypertension: boolean
   diabetes: boolean
-  ohisScore: number | null
-  ohisCategory: OhisCategory | null
+  calculusIndex: number | null
+  calculusCategory: CalculusCategory | null
   lastVisitAt: string | null
   nextVisitAt: string | null
   nextVisitClinician: string | null

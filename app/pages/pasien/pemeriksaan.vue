@@ -41,8 +41,8 @@ watch(latestId, (id) => {
           Hasil Pemeriksaan Gigi &amp; Mulut
         </h1>
         <p class="max-w-2xl font-body-md text-body-md text-text-secondary">
-          Rekam medis indeks kebersihan rongga mulut (OHI-S), kondisi jaringan mulut, dan rencana
-          perawatan yang dicatat dokter pada setiap kunjungan.
+          Rekam medis skor kalkulus (CI-S), kondisi jaringan mulut, dan rencana perawatan yang
+          dicatat dokter pada setiap kunjungan.
         </p>
       </div>
 
@@ -107,7 +107,7 @@ watch(latestId, (id) => {
         </div>
 
         <template v-else>
-          <PatientRecordOhisPanel :detail="detail" />
+          <PatientRecordCalculusPanel :detail="detail" />
           <PatientRecordConditionCards :detail="detail" />
           <PatientRecordNextVisitCard :detail="detail" />
         </template>

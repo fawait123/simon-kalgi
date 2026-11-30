@@ -13,7 +13,7 @@ import { toast } from 'vue-sonner'
 import { formatUtcShortDate, formatUtcTime } from '~/lib/format'
 import { useConfirmReminderMutation } from '~/composables/queries/useDashboardQueries'
 import { useSendReminderMutation } from '~/composables/queries/useMonitoringQueries'
-import { genderLabel, ohisAvatarClass } from '~~/shared/types/patient'
+import { calculusAvatarClass, genderLabel } from '~~/shared/types/patient'
 
 defineProps<{
   rows: MonitoringRowDto[]
@@ -121,7 +121,7 @@ v-for="row in rows" :key="row.patientId"
           <div class="flex items-start gap-2.5">
             <span
               class="flex size-9 shrink-0 items-center justify-center rounded-lg text-label-md font-bold"
-              :class="ohisAvatarClass[row.ohisCategory ?? 'none']">
+              :class="calculusAvatarClass[row.calculusCategory ?? 'none']">
               {{ row.initials }}
             </span>
             <div class="min-w-0 flex-1">
@@ -173,9 +173,9 @@ type="button" variant="ghost" size="xs"
       <div class="mt-space-md flex items-start gap-2 rounded-lg bg-primary-surface p-3">
         <Info class="mt-0.5 size-[18px] shrink-0 text-primary" aria-hidden="true" />
         <div>
-          <p class="text-label-md font-bold text-primary">Demonstrasi Standar OHI-S</p>
+          <p class="text-label-md font-bold text-primary">Pemantauan Standar CI-S</p>
           <p class="mt-1 text-caption leading-relaxed text-text-secondary">
-            Perhitungan kalkulus otomatis mengacu pada rumus Green &amp; Vermillion (DI-S + CI-S).
+            Skor kalkulus dihitung dari 6 gigi indeks (CI-S, skala 0–3) untuk memantau progres pembersihan.
           </p>
         </div>
       </div>

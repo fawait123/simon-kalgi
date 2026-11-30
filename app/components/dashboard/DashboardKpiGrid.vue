@@ -79,8 +79,8 @@ label="Pasien dengan Kalkulus" :value="patients.withCalculus" :icon="Layers"
         value-class="text-status-warning">
         <template #footer>
           <div class="flex items-center justify-between gap-2">
-            <span class="text-caption font-semibold text-status-warning">CI-S &gt; 0</span>
-            <span class="text-caption text-text-muted">skor terakhir pasien</span>
+            <span class="text-caption font-semibold text-status-warning">Pernah CI-S &gt; 0</span>
+            <span class="text-caption text-text-muted">kumulatif pasien</span>
           </div>
         </template>
       </DashboardKpiCard>

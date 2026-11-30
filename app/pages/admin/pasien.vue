@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type {
+  PatientCalculusFilter,
   PatientGenderFilter,
-  PatientOhisFilter,
   PatientSort,
 } from '~~/shared/schemas/patient.schema'
 import type { PatientDto } from '~~/shared/types/patient'
@@ -16,7 +16,7 @@ const PAGE_SIZE = 8
 
 const search = ref('')
 const gender = ref<PatientGenderFilter>('all')
-const ohis = ref<PatientOhisFilter>('all')
+const ci = ref<PatientCalculusFilter>('all')
 const sort = ref<PatientSort>('newest')
 const page = ref(1)
 
@@ -26,9 +26,8 @@ const query = computed(() => ({
   pageSize: PAGE_SIZE,
   search: debouncedSearch.value || undefined,
   gender: gender.value,
-  ohis: ohis.value,
-  sort: sort.value,
-}))
+  ci: ci.value,
+  sort: sort.value,}))
 
 const patientsQuery = usePatientsQuery(() => query.value)
 
@@ -39,7 +38,7 @@ const errorText = computed(() =>
     ? `${(patientsQuery.error.value as { statusMessage?: string }).statusMessage ?? 'Basis data klinik tidak dapat dijangkau.'}`
     : undefined)
 
-watch([debouncedSearch, gender, ohis, sort], () => {
+watch([debouncedSearch, gender, ci, sort], () => {
   page.value = 1
 })
 
@@ -84,7 +83,7 @@ function startExamination(patient: PatientDto) {
 function resetFilters() {
   search.value = ''
   gender.value = 'all'
-  ohis.value = 'all'
+  ci.value = 'all'
   sort.value = 'newest'
   page.value = 1
   toast('Filter dikembalikan ke default.', { description: 'Menampilkan seluruh pasien terdaftar.' })
@@ -111,7 +110,7 @@ function resetFilters() {
           </span>
         </div>
         <p class="max-w-3xl font-body-md text-body-md text-text-secondary">
-          Kelola master data pasien, rekam medis terdaftar, status kebersihan gigi, dan akun simulasi pasien.
+          Kelola master data pasien, rekam medis terdaftar, status kalkulus, dan akun simulasi pasien.
         </p>
       </div>
 
@@ -128,7 +127,7 @@ function resetFilters() {
     <PatientFilterToolbar
       v-model:search="search"
       v-model:gender="gender"
-      v-model:ohis="ohis"
+      v-model:ci="ci"
       v-model:sort="sort"
       @reset="resetFilters"
     />

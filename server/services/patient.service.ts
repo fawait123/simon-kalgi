@@ -5,6 +5,7 @@ import type {
   UpdatePatientInput,
 } from '~~/shared/schemas/patient.schema'
 import { patientRepository } from '~~/server/repositories/patient.repository'
+import { calculusBandRange } from '~~/shared/types/examination'
 import { hashSync } from 'bcryptjs'
 
 const RECORD_PREFIX = 'RM-2025-'
@@ -18,7 +19,7 @@ function nextRecordNoFrom(latest?: string | null) {
 function buildWhere(query: PatientListQuery): Prisma.PatientWhereInput {
   const where: Prisma.PatientWhereInput = {}
   if (query.gender !== 'all') where.gender = query.gender
-  if (query.ohis !== 'all') where.ohisCategory = query.ohis
+  if (query.ci !== 'all') where.calculusIndex = calculusBandRange(query.ci)
 
   const search = query.search?.trim()
   if (search) {

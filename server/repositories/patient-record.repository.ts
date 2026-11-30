@@ -10,10 +10,12 @@ const sessionSelect = {
   id: true,
   examDate: true,
   examinerName: true,
-  ohisScore: true,
-  ohisCategory: true,
+  calculusIndex: true,
   chiefComplaint: true,
   nextVisitAt: true,
+  scalingRecord: {
+    select: { scalingType: true, quadrants: true },
+  },
 } satisfies Prisma.ExaminationSelect
 
 export type PatientExamSessionRow = Prisma.ExaminationGetPayload<{ select: typeof sessionSelect }>

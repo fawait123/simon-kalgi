@@ -37,7 +37,7 @@ export interface AccountStatsDto {
   activePatientsThisMonth: number
   activePatientDelta: number
   calculusResolvedPercent: number
-  ohisControlledPercent: number
+  calculusControlledPercent: number
   recentCaseCount: number
   activity: {
     total: number

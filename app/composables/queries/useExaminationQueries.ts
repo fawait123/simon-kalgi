@@ -36,14 +36,6 @@ export function useExaminationLoader() {
   const queryClient = useQueryClient()
 
   return {
-    fetchLatestExamination: (patientId: string) =>
-      queryClient.fetchQuery({
-        queryKey: examinationKeys.latestFor(patientId),
-        queryFn: () =>
-          $fetch<{ data: ExaminationDetailDto | null }>('/api/examinations/latest', {
-            query: { patientId },
-          }),
-      }),
     fetchExaminationDetail: (id: string) =>
       queryClient.fetchQuery({
         queryKey: examinationKeys.detail(id),

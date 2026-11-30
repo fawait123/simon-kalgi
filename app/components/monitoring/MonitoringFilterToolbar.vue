@@ -1,26 +1,25 @@
 <script setup lang="ts">
 import type {
-  MonitoringOhisFilter,
+  MonitoringCalculusFilter,
   MonitoringScheduleRangeFilter,
   MonitoringStatus,
   MonitoringStatusFilter,
 } from '~~/shared/schemas/monitoring.schema'
 import { CalendarClock, HeartPulse, RotateCcw, Search, ShieldCheck } from 'lucide-vue-next'
+import { calculusBands } from '~~/shared/types/examination'
 import { monitoringStatusFilterOptions } from '~~/shared/types/monitoring'
 
 const search = defineModel<string>('search', { required: true })
 const status = defineModel<MonitoringStatusFilter>('status', { required: true })
-const ohis = defineModel<MonitoringOhisFilter>('ohis', { required: true })
+const ci = defineModel<MonitoringCalculusFilter>('ci', { required: true })
 const schedule = defineModel<MonitoringScheduleRangeFilter>('schedule', { required: true })
 
 const emits = defineEmits<{ reset: [] }>()
 
-const ohisOptions = [
-  { value: 'all', label: 'Semua Kategori OHI-S' },
-  { value: 'baik', label: 'Baik (\u2264 1.2)' },
-  { value: 'sedang', label: 'Sedang (\u2264 3.0)' },
-  { value: 'buruk', label: 'Buruk (> 3.0)' },
-] as const
+const ciOptions = [
+  { value: 'all' as const, label: 'Semua Kategori CI-S' },
+  ...calculusBands.map(band => ({ value: band.category, label: `CI-S: ${band.label}` })),
+]
 
 const scheduleOptions = [
   { value: 'all', label: 'Semua Jadwal' },
@@ -77,17 +76,17 @@ const statusOptions = [
       </div>
 
       <div class="min-w-[196px]">
-        <Select v-model="ohis">
+        <Select v-model="ci">
           <SelectTrigger
-            id="monitoring-ohis-filter"
+            id="monitoring-ci-filter"
             class="h-10 rounded-lg bg-bg-canvas font-body-sm text-body-sm text-text-secondary"
-            aria-label="Filter kategori OHI-S"
+            aria-label="Filter kategori CI-S"
           >
             <HeartPulse class="size-[18px] text-text-muted" aria-hidden="true" />
-            <SelectValue placeholder="Semua Kategori OHI-S" />
+            <SelectValue placeholder="Semua Kategori CI-S" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem v-for="option in ohisOptions" :key="option.value" :value="option.value">
+            <SelectItem v-for="option in ciOptions" :key="option.value" :value="option.value">
               {{ option.label }}
             </SelectItem>
           </SelectContent>

@@ -1,52 +1,53 @@
 <script setup lang="ts">
-import type { ExaminationOhisFilter } from '~~/shared/schemas/examination.schema'
+import type { ExaminationCalculusFilter } from '~~/shared/schemas/examination.schema'
+import type { CalculusCategory } from '~~/shared/schemas/patient.schema'
 import type { ExaminationStatsDto, ExaminationStatsSegmentDto } from '~~/shared/types/examination'
-import type { OhisCategory } from '@prisma/client'
 import { Activity } from 'lucide-vue-next'
-import { formatScore, ohisBands } from '~~/shared/types/examination'
-import { ohisBadgeClass, ohisCategoryLabel } from '~~/shared/types/patient'
+import { calculusBands, formatScore } from '~~/shared/types/examination'
+import { calculusBadgeClass, calculusCategoryLabel } from '~~/shared/types/patient'
 
 const props = defineProps<{
   stats?: ExaminationStatsDto | null
-  activeOhis?: ExaminationOhisFilter
+  activeCi?: ExaminationCalculusFilter
   isPending?: boolean
 }>()
 
-const emits = defineEmits<{ 'filter-ohis': [ohis: ExaminationOhisFilter] }>()
+const emits = defineEmits<{ 'filter-ci': [ci: ExaminationCalculusFilter] }>()
 
-const actionNote: Record<OhisCategory, string> = {
-  baik: 'Terkontrol',
+const actionNote: Record<CalculusCategory, string> = {
+  bebas: 'Terkontrol',
+  ringan: 'Edukasi',
   sedang: 'Observasi',
-  buruk: 'Tindakan Segera',
+  berat: 'Tindakan Segera',
 }
 
 const segments = computed(() => props.stats?.distribution ?? [])
 
-function barClassOf(key: OhisCategory) {
-  return ohisBands.find(band => band.category === key)?.barClass ?? 'bg-primary'
+function barClassOf(key: CalculusCategory) {
+  return calculusBands.find(band => band.category === key)?.barClass ?? 'bg-primary'
 }
 
-function valueClassOf(key: OhisCategory) {
-  return ohisBands.find(band => band.category === key)?.textClass ?? 'text-text-primary'
+function valueClassOf(key: CalculusCategory) {
+  return calculusBands.find(band => band.category === key)?.textClass ?? 'text-text-primary'
 }
 
-function isActive(key: OhisCategory) {
-  return props.activeOhis === key
+function isActive(key: CalculusCategory) {
+  return props.activeCi === key
 }
 
-function toggle(key: OhisCategory) {
-  emits('filter-ohis', isActive(key) ? 'all' : key)
+function toggle(key: CalculusCategory) {
+  emits('filter-ci', isActive(key) ? 'all' : key)
 }
 
-function shortLabel(key: OhisCategory) {
-  return ohisCategoryLabel[key].split(' ')[0]
+function shortLabel(key: CalculusCategory) {
+  return calculusCategoryLabel[key].split(' ')[0]
 }
 
 const averageLabel = computed(() => {
   const stats = props.stats
   if (!stats)
     return null
-  return `${shortLabel(stats.averageOhisCategory)} (Terkendali)`
+  return `${shortLabel(stats.averageCalculusCategory)} (Terkendali)`
 })
 
 function segmentAriaLabel(segment: ExaminationStatsSegmentDto) {
@@ -61,13 +62,13 @@ function segmentAriaLabel(segment: ExaminationStatsSegmentDto) {
         <span class="flex size-9 items-center justify-center rounded-lg bg-primary-surface text-primary">
           <Activity class="size-5" aria-hidden="true" />
         </span>
-        <h2 class="font-headline-sm text-headline-sm text-text-primary">Distribusi Beban Klinis</h2>
+        <h2 class="font-headline-sm text-headline-sm text-text-primary">Distribusi Beban Kalkulus</h2>
       </div>
       <span class="whitespace-nowrap font-caption text-caption text-text-muted">Seluruh arsip</span>
     </div>
 
     <template v-if="isPending">
-      <div v-for="index in 3" :key="`skeleton-${index}`" class="flex flex-col gap-1.5">
+      <div v-for="index in 4" :key="`skeleton-${index}`" class="flex flex-col gap-1.5">
         <Skeleton class="h-3 w-1/2" />
         <Skeleton class="h-2 w-full rounded-full" />
       </div>
@@ -105,15 +106,15 @@ function segmentAriaLabel(segment: ExaminationStatsSegmentDto) {
 
       <div class="mt-auto flex items-center justify-between gap-2 rounded bg-surface-container-low p-space-sm">
         <div class="flex flex-col">
-          <span class="font-caption text-caption leading-tight text-text-muted">Rata-rata OHI-S Klinik</span>
+          <span class="font-caption text-caption leading-tight text-text-muted">Rata-rata CI-S Klinik</span>
           <span class="mt-0.5 font-headline-sm text-headline-sm font-bold text-text-primary">
-            {{ formatScore(stats?.averageOhisScore ?? 0) }}
+            {{ formatScore(stats?.averageCalculusIndex ?? 0) }}
           </span>
         </div>
         <span
           v-if="averageLabel"
           class="inline-block rounded border px-2 py-0.5 font-label-sm text-label-sm font-semibold whitespace-nowrap"
-          :class="ohisBadgeClass[stats?.averageOhisCategory ?? 'baik']"
+          :class="calculusBadgeClass[stats?.averageCalculusCategory ?? 'bebas']"
         >
           Status {{ averageLabel }}
         </span>

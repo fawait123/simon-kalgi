@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import type { OhisCategory } from '@prisma/client'
-import { ohisAvatarClass } from '~~/shared/types/patient'
+import type { CalculusCategory } from '~~/shared/schemas/patient.schema'
+import { calculusCategoryOf } from '~~/shared/types/examination'
+import { calculusAvatarClass } from '~~/shared/types/patient'
 import { initialsOf } from '~/lib/format'
 import {
   CalendarClock,
@@ -31,15 +32,8 @@ const {
   savedDraftAt,
 } = draft
 
-const categoryOfScore = (score: number | null): OhisCategory | 'none' => {
-  if (score === null)
-    return 'none'
-  if (score <= 1.2)
-    return 'baik'
-  if (score <= 3)
-    return 'sedang'
-  return 'buruk'
-}
+const categoryOfScore = (score: number | null): CalculusCategory | 'none' =>
+  score === null ? 'none' : calculusCategoryOf(score)
 </script>
 
 <template>
@@ -88,7 +82,7 @@ const categoryOfScore = (score: number | null): OhisCategory | 'none' => {
           class="flex items-center gap-space-sm rounded-lg border border-primary-highlight bg-primary-surface/40 p-space-sm">
           <span
             class="flex size-9 shrink-0 items-center justify-center rounded-full font-label-sm text-label-sm font-bold"
-            :class="ohisAvatarClass[categoryOfScore(selectedPatient.ohisScore)]">
+            :class="calculusAvatarClass[categoryOfScore(selectedPatient.calculusIndex)]">
             {{ initialsOf(selectedPatient.fullName) }}
           </span>
           <div class="min-w-0 flex-1">
@@ -96,7 +90,7 @@ const categoryOfScore = (score: number | null): OhisCategory | 'none' => {
               {{ selectedPatient.fullName }}
             </p>
             <p class="font-caption text-caption text-text-muted">
-              {{ selectedPatient.medicalRecordNo }} · OHI-S {{ selectedPatient.ohisScore?.toFixed(2) ?? '-' }}
+              {{ selectedPatient.medicalRecordNo }} · CI-S {{ selectedPatient.calculusIndex?.toFixed(2) ?? '-' }}
             </p>
           </div>
           <Check class="size-4 shrink-0 text-primary" aria-hidden="true" />
@@ -129,7 +123,7 @@ const categoryOfScore = (score: number | null): OhisCategory | 'none' => {
               @click="draft.selectPatient(patient)">
               <span
                 class="flex size-8 shrink-0 items-center justify-center rounded-full font-caption text-caption font-bold"
-                :class="ohisAvatarClass[categoryOfScore(patient.ohisScore)]">
+                :class="calculusAvatarClass[categoryOfScore(patient.calculusIndex)]">
                 {{ initialsOf(patient.fullName) }}
               </span>
               <span class="flex min-w-0 flex-1 flex-col">
@@ -137,7 +131,7 @@ const categoryOfScore = (score: number | null): OhisCategory | 'none' => {
                 <span class="font-caption text-caption text-text-muted">{{ patient.medicalRecordNo }}</span>
               </span>
               <span class="shrink-0 font-caption text-caption text-text-secondary">
-                OHI-S {{ patient.ohisScore?.toFixed(2) ?? '-' }}
+                CI-S {{ patient.calculusIndex?.toFixed(2) ?? '-' }}
               </span>
             </button>
           </li>
@@ -196,7 +190,7 @@ const categoryOfScore = (score: number | null): OhisCategory | 'none' => {
               {{ errors.purpose }}
             </p>
             <p v-else class="font-caption text-caption text-text-muted">
-              Rekomendasi recall: kontrol berkala mengikuti skor OHI-S terakhir pasien.
+              Rekomendasi recall: kontrol berkala mengikuti skor CI-S terakhir pasien.
             </p>
             <span class="shrink-0 font-caption text-caption text-text-muted">{{ purpose.length }}/120</span>
           </div>

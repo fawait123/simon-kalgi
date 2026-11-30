@@ -48,18 +48,15 @@ watch([debouncedSearch, category, format, status], () => {
   page.value = 1
 })
 
-const formOpen = ref(false)
 const deleteOpen = ref(false)
 const activeArticle = ref<EducationArticleDto | null>(null)
 
 function openCreate() {
-  activeArticle.value = null
-  formOpen.value = true
+  return navigateTo('/admin/edukasi/baru')
 }
 
 function openEdit(article: EducationArticleDto) {
-  activeArticle.value = article
-  formOpen.value = true
+  return navigateTo(`/admin/edukasi/${article.id}/edit`)
 }
 
 function openDelete(article: EducationArticleDto) {
@@ -123,7 +120,6 @@ v-model:search="search" v-model:category="category" v-model:format="format"
       </template>
     </div>
 
-    <EducationFormDialog v-model:open="formOpen" :initial="activeArticle" />
     <EducationDeleteDialog v-model:open="deleteOpen" :article="activeArticle" />
   </section>
 </template>

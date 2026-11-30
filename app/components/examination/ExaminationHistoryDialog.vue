@@ -6,7 +6,7 @@ import {
   examinationStatusLabel,
   formatScore,
 } from '~~/shared/types/examination'
-import { ohisBadgeClass, ohisCategoryLabel } from '~~/shared/types/patient'
+import { calculusBadgeClass, calculusCategoryLabel } from '~~/shared/types/patient'
 import { useExaminationsQuery, useExaminationLoader } from '~/composables/queries/useExaminationQueries'
 import { formatDateId } from '~/lib/format'
 
@@ -116,9 +116,9 @@ async function choose(examinationId: string) {
                 <dd class="font-medium text-text-primary">{{ exam.examinerName }}</dd>
               </div>
               <div class="flex items-center gap-1.5">
-                <dt>OHI-S</dt>
-                <dd class="rounded px-1.5 py-0.5 font-semibold" :class="ohisBadgeClass[exam.ohisCategory]">
-                  {{ formatScore(exam.ohisScore) }} · {{ ohisCategoryLabel[exam.ohisCategory] }}
+                <dt>CI-S</dt>
+                <dd class="rounded px-1.5 py-0.5 font-semibold" :class="calculusBadgeClass[exam.calculusCategory]">
+                  {{ formatScore(exam.calculusIndex) }} · {{ calculusCategoryLabel[exam.calculusCategory] }}
                 </dd>
               </div>
             </dl>

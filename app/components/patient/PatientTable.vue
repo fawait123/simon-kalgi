@@ -11,11 +11,12 @@ import {
   TriangleAlert,
 } from 'lucide-vue-next'
 import { calcAge, formatShortDateId, formatVisitSchedule, initialsOf } from '~/lib/format'
+import { calculusCategoryOf, formatScore } from '~~/shared/types/examination'
 import {
+  calculusAvatarClass,
+  calculusBadgeClass,
+  calculusCategoryLabel,
   genderLabel,
-  ohisAvatarClass,
-  ohisBadgeClass,
-  ohisCategoryLabel,
 } from '~~/shared/types/patient'
 
 const props = defineProps<{
@@ -82,6 +83,10 @@ function visitTitle(patient: PatientDto) {
 function visitNote(patient: PatientDto) {
   return patient.controlNote ?? (patient.lastVisitAt ? `Terakhir ${formatShortDateId(patient.lastVisitAt)}` : 'Belum pernah berkunjung')
 }
+
+function calculusCategoryOfPatient(patient: PatientDto) {
+  return patient.calculusIndex === null ? null : calculusCategoryOf(patient.calculusIndex)
+}
 </script>
 
 <template>
@@ -117,7 +122,7 @@ function visitNote(patient: PatientDto) {
             <TableHead class="font-table-header text-table-header uppercase tracking-wider text-text-secondary">Nama Pasien / Profil</TableHead>
             <TableHead class="font-table-header text-table-header uppercase tracking-wider text-text-secondary">Tanggal Lahir</TableHead>
             <TableHead class="font-table-header text-table-header uppercase tracking-wider text-text-secondary">Kontak &amp; Alamat</TableHead>
-            <TableHead class="font-table-header text-table-header uppercase tracking-wider text-text-secondary">Status OHI-S Terakhir</TableHead>
+            <TableHead class="font-table-header text-table-header uppercase tracking-wider text-text-secondary">Status Kalkulus (CI-S)</TableHead>
             <TableHead class="font-table-header text-table-header uppercase tracking-wider text-text-secondary">Kunjungan / Kontrol</TableHead>
             <TableHead class="w-36 text-center font-table-header text-table-header uppercase tracking-wider text-text-secondary">Aksi</TableHead>
           </TableRow>
@@ -157,7 +162,7 @@ function visitNote(patient: PatientDto) {
                 <div class="flex items-center gap-space-sm">
                   <span
                     class="flex size-9 shrink-0 items-center justify-center rounded-full font-label-sm text-label-sm font-bold"
-                    :class="ohisAvatarClass[patient.ohisCategory ?? 'none']"
+                    :class="calculusAvatarClass[calculusCategoryOfPatient(patient) ?? 'none']"
                   >
                     {{ initialsOf(patient.fullName) }}
                   </span>
@@ -186,12 +191,12 @@ function visitNote(patient: PatientDto) {
 
               <TableCell class="whitespace-nowrap">
                 <span
-                  v-if="patient.ohisCategory"
+                  v-if="patient.calculusIndex !== null && calculusCategoryOfPatient(patient)"
                   class="inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 font-label-sm text-label-sm font-semibold"
-                  :class="ohisBadgeClass[patient.ohisCategory]"
+                  :class="calculusBadgeClass[calculusCategoryOfPatient(patient) ?? 'bebas']"
                 >
                   <span class="size-1.5 rounded-full bg-current" aria-hidden="true" />
-                  {{ patient.ohisScore }} &bull; {{ ohisCategoryLabel[patient.ohisCategory] }}
+                  {{ formatScore(patient.calculusIndex) }} &bull; {{ calculusCategoryLabel[calculusCategoryOfPatient(patient) ?? 'bebas'] }}
                 </span>
                 <span v-else class="inline-flex items-center gap-1.5 rounded-md bg-surface-container-low px-2.5 py-1 font-label-sm text-label-sm text-text-muted">
                   Belum dinilai

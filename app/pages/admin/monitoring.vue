@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type {
-  MonitoringOhisFilter,
+  MonitoringCalculusFilter,
   MonitoringScheduleRangeFilter,
   MonitoringStatusFilter,
   MonitoringTrendRange,
@@ -27,7 +27,7 @@ const scheduleDraft = provideMonitoringScheduleDraft()
 
 const search = ref('')
 const status = ref<MonitoringStatusFilter>('all')
-const ohis = ref<MonitoringOhisFilter>('all')
+const ci = ref<MonitoringCalculusFilter>('all')
 const scheduleRange = ref<MonitoringScheduleRangeFilter>('all')
 const page = ref(1)
 const trendRange = ref<MonitoringTrendRange>('6m')
@@ -38,7 +38,7 @@ const listQuery = useMonitoringListQuery(() => ({
   pageSize: PAGE_SIZE,
   search: debouncedSearch.value || undefined,
   status: status.value,
-  ohis: ohis.value,
+  ci: ci.value,
   schedule: scheduleRange.value,
 }))
 
@@ -65,7 +65,7 @@ const detail = computed(() => detailQuery.data.value?.data ?? null)
 const reminderMutation = useSendReminderMutation()
 const blastMutation = useBlastReminderMutation()
 
-watch([debouncedSearch, status, ohis, scheduleRange], () => {
+watch([debouncedSearch, status, ci, scheduleRange], () => {
   page.value = 1
 })
 
@@ -129,7 +129,7 @@ function filterFromDistribution(value: MonitoringStatusFilter) {
 function resetFilters() {
   search.value = ''
   status.value = 'all'
-  ohis.value = 'all'
+  ci.value = 'all'
   scheduleRange.value = 'all'
   page.value = 1
   toast('Filter monitoring dikembalikan ke default.', {
@@ -153,7 +153,7 @@ function resetFilters() {
           </h1>
           <span
             class="rounded-full border border-primary-highlight bg-primary-surface px-2 py-0.5 font-label-sm text-label-sm font-semibold text-primary">
-            Program OHI-S 6 Bulan
+            Program Pemantauan Kalkulus 6 Bulan
           </span>
         </div>
         <p class="max-w-3xl font-body-md text-body-md text-text-secondary">
@@ -185,7 +185,7 @@ function resetFilters() {
     </div>
 
     <div class="flex flex-col rounded-xl bg-surface-card shadow-sm">
-      <MonitoringFilterToolbar v-model:search="search" v-model:status="status" v-model:ohis="ohis"
+      <MonitoringFilterToolbar v-model:search="search" v-model:status="status" v-model:ci="ci"
         v-model:schedule="scheduleRange" @reset="resetFilters" />
       <Separator class="bg-border-subtle" />
       <MonitoringPatientTable :rows="rows" :is-pending="listQuery.isPending.value" :is-error="listQuery.isError.value"

@@ -21,8 +21,8 @@ const actions = useExaminationActions()
         </template>
       </span>
       <span class="font-caption text-caption text-text-muted">
-        Ringkasan: DI-S {{ formatScore(draft.debrisIndex.value) }} · CI-S
-        {{ formatScore(draft.calculusIndex.value) }} · OHI-S {{ formatScore(draft.ohisScore.value) }}
+        Ringkasan: CI-S {{ formatScore(draft.calculusIndex.value) }}
+        · Total kalkulus {{ draft.calculusSum.value }}/18
       </span>
     </div>
 

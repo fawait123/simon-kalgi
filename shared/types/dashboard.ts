@@ -1,4 +1,4 @@
-import type { OhisCategory } from '@prisma/client'
+import type { CalculusCategory } from '~~/shared/schemas/patient.schema'
 
 export interface DashboardTrendPointDto {
   /** Kunci bulan UTC berformat `YYYY-MM`. */
@@ -10,8 +10,8 @@ export interface DashboardTrendPointDto {
   scaling: number
 }
 
-export interface DashboardOhisSegmentDto {
-  category: OhisCategory
+export interface DashboardCalculusSegmentDto {
+  category: CalculusCategory
   count: number
   percent: number
 }
@@ -29,7 +29,7 @@ export interface DashboardSummaryDto {
     lastMonth: number
     /** Pasien berusia 18 tahun ke atas. */
     adult: number
-    /** Pasien dengan CI-S terakhir di atas 0. */
+    /** Pasien yang pernah memiliki CI-S final di atas 0 (kumulatif). */
     withCalculus: number
     /** Pasien dengan tindakan scaling tercatat pada pemeriksaan final. */
     scalingDone: number
@@ -46,10 +46,10 @@ export interface DashboardSummaryDto {
     last7Days: number
     clinicalActionNeeded: number
   }
-  ohis: {
+  calculus: {
     averageScore: number
-    averageCategory: OhisCategory
-    segments: DashboardOhisSegmentDto[]
+    averageCategory: CalculusCategory
+    segments: DashboardCalculusSegmentDto[]
   }
   trend: DashboardTrendPointDto[]
 }

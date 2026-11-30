@@ -45,12 +45,6 @@ enum BloodType {
   O
 }
 
-enum OhisCategory {
-  baik
-  sedang
-  buruk
-}
-
 enum ControlPriority {
   normal
   urgent
@@ -167,10 +161,7 @@ model Examination {
   prescriptionNote String?           @map("prescription_note") @db.VarChar(600)
   hygieneDiagnosis String?           @map("hygiene_diagnosis") @db.VarChar(600)
   planOfAction     String[]          @map("plan_of_action")
-  debrisIndex      Float             @default(0) @map("debris_index")
   calculusIndex    Float             @default(0) @map("calculus_index")
-  ohisScore        Float             @default(0) @map("ohis_score")
-  ohisCategory     OhisCategory      @default(baik) @map("ohis_category")
   status           ExaminationStatus @default(draft)
   nextVisitAt      DateTime?         @map("next_visit_at")
   nextVisitNote    String?           @map("next_visit_note") @db.VarChar(200)
@@ -193,7 +184,6 @@ model ExaminationIndexScore {
   examinationId String       @map("examination_id") @db.Uuid
   fdiNumber     Int          @map("fdi_number")
   surface       IndexSurface
-  debrisValue   Int          @default(0) @map("debris_value")
   calculusValue Int          @default(0) @map("calculus_value")
   createdAt     DateTime     @default(now()) @map("created_at")
   updatedAt     DateTime     @updatedAt @map("updated_at")
@@ -238,10 +228,7 @@ model Patient {
   allergyAntibiotics  Boolean         @default(false) @map("allergy_antibiotics")
   hypertension        Boolean         @default(false)
   diabetes            Boolean         @default(false)
-  ohisScore           Float?          @map("ohis_score")
-  debrisIndex         Float?          @map("debris_index")
   calculusIndex       Float?          @map("calculus_index")
-  ohisCategory        OhisCategory?   @map("ohis_category")
   lastVisitAt         DateTime?       @map("last_visit_at") @db.Date
   nextVisitAt         DateTime?       @map("next_visit_at")
   nextVisitClinician  String?         @map("next_visit_clinician") @db.VarChar(120)
@@ -274,7 +261,7 @@ model Patient {
   scalingRecords     ScalingRecord[]
 
   @@index([gender])
-  @@index([ohisCategory])
+  @@index([calculusIndex])
   @@index([fullName])
   @@map("patients")
 }
@@ -285,7 +272,7 @@ model PatientVisit {
   visitDate     DateTime @map("visit_date") @db.Date
   title         String   @db.VarChar(160)
   clinicianName String   @map("clinician_name") @db.VarChar(120)
-  ohisScore     Float?   @map("ohis_score")
+  calculusIndex Float?   @map("calculus_index")
   note          String?  @db.VarChar(500)
   createdAt     DateTime @default(now()) @map("created_at")
   updatedAt     DateTime @updatedAt @map("updated_at")
@@ -302,8 +289,6 @@ model PatientMonitoring {
   programName           String           @map("program_name") @db.VarChar(120)
   status                MonitoringStatus @default(terkontrol)
   checklistPercent      Int              @default(0) @map("checklist_percent")
-  baselineOhisScore     Float?           @map("baseline_ohis_score")
-  baselineDebrisIndex   Float?           @map("baseline_debris_index")
   baselineCalculusIndex Float?           @map("baseline_calculus_index")
   scheduledVisitAt      DateTime?        @map("scheduled_visit_at")
   scheduledVisitNote    String?          @map("scheduled_visit_note") @db.VarChar(120)

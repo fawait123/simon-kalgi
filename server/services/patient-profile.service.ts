@@ -2,6 +2,14 @@ import type { ChangePatientPasswordInput, UpdatePatientProfileInput } from '~~/s
 import { compareSync, hashSync } from 'bcryptjs'
 import { patientRepository } from '~~/server/repositories/patient.repository'
 import { createApiError } from '~~/server/utils/errors'
+import { calculusCategoryOf } from '~~/shared/types/examination'
+
+function withCategory<T extends { calculusIndex: number | null }>(profile: T) {
+  return {
+    ...profile,
+    calculusCategory: profile.calculusIndex === null ? null : calculusCategoryOf(profile.calculusIndex),
+  }
+}
 
 export const patientProfileService = {
   async getProfile(patientId: string) {
@@ -11,7 +19,7 @@ export const patientProfileService = {
 
     const { passwordHash, ...profile } = patient
     const totalVisits = await patientRepository.countVisits(patientId)
-    return { ...profile, totalVisits, portalEnabled: Boolean(passwordHash) }
+    return { ...withCategory(profile), totalVisits, portalEnabled: Boolean(passwordHash) }
   },
 
   async updateProfile(patientId: string, input: UpdatePatientProfileInput) {
@@ -21,7 +29,7 @@ export const patientProfileService = {
 
     const { passwordHash, ...profile } = await patientRepository.updateProfile(patientId, input)
     const totalVisits = await patientRepository.countVisits(patientId)
-    return { ...profile, totalVisits, portalEnabled: Boolean(passwordHash) }
+    return { ...withCategory(profile), totalVisits, portalEnabled: Boolean(passwordHash) }
   },
 
   async changePassword(patientId: string, input: ChangePatientPasswordInput) {

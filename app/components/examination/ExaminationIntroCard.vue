@@ -33,8 +33,8 @@ function onHistorySelect(exam: ExaminationDetailDto) {
         </span>
       </div>
       <p class="max-w-3xl font-body-md text-body-md text-text-secondary">
-        Formulir rekam medis pemeriksaan oral terintegrasi dan kalkulasi otomatis indeks kalkulus
-        (OHI-S).
+        Formulir rekam medis pemeriksaan oral terintegrasi dan kalkulasi otomatis Calculus Index
+        (CI-S) pada 6 gigi indeks.
       </p>
     </div>
 

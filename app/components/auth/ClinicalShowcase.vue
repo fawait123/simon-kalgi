@@ -51,24 +51,24 @@ import { Clock, Zap } from 'lucide-vue-next'
             <div class="flex items-center gap-2.5">
               <span
                 class="flex size-8 shrink-0 items-center justify-center rounded-lg border border-primary-highlight/30 bg-primary-container/20 font-label-sm text-label-sm font-bold text-primary-highlight"
-              >OHI</span>
+              >CI</span>
               <div class="min-w-0">
-                <h3 class="text-xs font-semibold text-white">Skor OHI-S &amp; Kalkulus Otomatis</h3>
+                <h3 class="text-xs font-semibold text-white">Skor Kalkulus (CI-S) Otomatis</h3>
                 <p class="text-[11px] text-primary-highlight/70">
                   Formula Greene &amp; Vermillion (1964) Terverifikasi
                 </p>
               </div>
             </div>
-            <span class="shrink-0 rounded-full bg-primary-container/25 px-2 py-0.5 font-label-sm text-label-sm font-bold text-primary-highlight">1.10 (Baik)</span>
+            <span class="shrink-0 rounded-full bg-primary-container/25 px-2 py-0.5 font-label-sm text-label-sm font-bold text-primary-highlight">0.50 (Ringan)</span>
           </div>
           <div class="mt-2.5 grid grid-cols-2 gap-2 text-[10px]">
             <div class="rounded bg-black/20 p-1.5">
-              <span class="block text-primary-highlight/70">Debris Index (DI-S):</span>
-              <span class="font-bold text-white">0.60 (Ringan)</span>
+              <span class="block text-primary-highlight/70">Gigi Indeks Dinilai:</span>
+              <span class="font-bold text-white">16 · 11 · 26 · 36 · 31 · 46</span>
             </div>
             <div class="rounded bg-black/20 p-1.5">
               <span class="block text-primary-highlight/70">Calculus Index (CI-S):</span>
-              <span class="font-bold text-white">0.50 (Normal)</span>
+              <span class="font-bold text-white">0.50 (Ringan)</span>
             </div>
           </div>
         </div>

@@ -3,7 +3,7 @@ import { CalendarCheck, Stethoscope } from 'lucide-vue-next'
 import {
   mobilityOptions,
   mucosaOptions,
-  recommendationCatalog,
+  PLAN_OF_ACTION_OPTIONS,
   scalingTypeOptions,
 } from '~~/shared/types/examination'
 import { formatShortDateId } from '~/lib/format'
@@ -34,9 +34,16 @@ function setScalingType(value: unknown) {
     scalingType.value = match.value
 }
 
-function togglePlan(label: string, checked: boolean) {
-  if (checked !== planOfAction.value.includes(label))
-    draft.togglePlan(label)
+function togglePlan(code: string, checked: boolean) {
+  if (checked !== planOfAction.value.includes(code))
+    draft.togglePlan(code)
+}
+
+function setScalingPerformed(checked: boolean) {
+  scalingPerformed.value = checked
+  const planned = planOfAction.value.includes('scaling')
+  if (checked !== planned)
+    draft.togglePlan('scaling')
 }
 
 const controlHint = computed(() => {
@@ -150,16 +157,19 @@ const controlHint = computed(() => {
             Rekomendasi Prosedur (Plan of Action)
           </legend>
           <label
-            v-for="label in recommendationCatalog"
-            :key="label"
+            v-for="option in PLAN_OF_ACTION_OPTIONS"
+            :key="option.value"
             class="flex cursor-pointer items-start gap-2.5 rounded-lg px-2 py-2 transition-colors hover:bg-surface-container-low"
           >
             <Checkbox
-              :model-value="planOfAction.includes(label)"
+              :model-value="planOfAction.includes(option.value)"
               class="mt-0.5"
-              @update:model-value="togglePlan(label, Boolean($event))"
+              @update:model-value="togglePlan(option.value, Boolean($event))"
             />
-            <span class="font-body-sm text-body-sm text-text-secondary">{{ label }}</span>
+            <span class="flex flex-col">
+              <span class="font-body-sm text-body-sm font-medium text-text-secondary">{{ option.label }}</span>
+              <span class="font-caption text-caption text-text-muted">{{ option.description }}</span>
+            </span>
           </label>
         </fieldset>
 
@@ -173,7 +183,7 @@ const controlHint = computed(() => {
             <Checkbox
               :model-value="scalingPerformed"
               class="mt-0.5"
-              @update:model-value="scalingPerformed = Boolean($event)"
+              @update:model-value="setScalingPerformed(Boolean($event))"
             />
             <span class="font-body-sm text-body-sm text-text-secondary">
               Scaling dilakukan pada kunjungan ini

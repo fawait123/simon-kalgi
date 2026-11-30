@@ -1,4 +1,4 @@
-import type { OhisCategory, Prisma, ScalingType } from '@prisma/client'
+import type { Prisma, ScalingType } from '@prisma/client'
 import type {
   CreateExaminationInput,
   ExaminationListQuery,
@@ -15,9 +15,11 @@ import { monitoringRepository } from '~~/server/repositories/monitoring.reposito
 import { createApiError } from '~~/server/utils/errors'
 import { DEFAULT_MONITORING_PROGRAM } from '~~/shared/types/monitoring'
 import {
+  calculusBandRange,
+  calculusBands,
+  calculusCategoryOf,
   deriveRecordStatus,
-  ohisBands,
-  ohisCategoryOf,
+  planOfActionLabel,
   roundScore,
   scalingTypeLabel,
 } from '~~/shared/types/examination'
@@ -25,16 +27,14 @@ import {
 const INDEX_TOOTH_COUNT = 6
 const MONTH_PERIOD_PATTERN = /^(\d{4})-(0[1-9]|1[0-2])$/
 
-type ScoreRow = { debrisValue: number, calculusValue: number }
+type ScoreRow = { calculusValue: number }
 
 function summarizeIndex(scores: readonly ScoreRow[]) {
   const divisor = scores.length || INDEX_TOOTH_COUNT
-  const debrisIndex = roundScore(scores.reduce((total, row) => total + row.debrisValue, 0) / divisor)
   const calculusIndex = roundScore(
     scores.reduce((total, row) => total + row.calculusValue, 0) / divisor,
   )
-  const ohisScore = roundScore(debrisIndex + calculusIndex)
-  return { debrisIndex, calculusIndex, ohisScore, ohisCategory: ohisCategoryOf(ohisScore) }
+  return { calculusIndex }
 }
 
 function toIndexScoreCreate(
@@ -43,7 +43,6 @@ function toIndexScoreCreate(
   return scores.map(row => ({
     fdiNumber: row.fdiNumber,
     surface: row.surface,
-    debrisValue: row.debrisValue,
     calculusValue: row.calculusValue,
   }))
 }
@@ -90,7 +89,7 @@ function buildVisitNote(
 ) {
   const parts = [
     hygieneDiagnosis ? `Diagnosis: ${hygieneDiagnosis}` : null,
-    planOfAction.length > 0 ? `Rencana: ${planOfAction.join('; ')}` : null,
+    planOfAction.length > 0 ? `Rencana: ${planOfAction.map(planOfActionLabel).join('; ')}` : null,
     scaling ? `Tindakan: ${scalingTypeLabel[scaling.scalingType]} (${scaling.quadrants})` : null,
   ].filter((part): part is string => Boolean(part))
 
@@ -102,10 +101,7 @@ async function syncPatientRecord(
     patientId: string,
     examDate: Date,
     examinerName: string,
-    ohisScore: number,
-    debrisIndex: number,
     calculusIndex: number,
-    ohisCategory: OhisCategory,
     hygieneDiagnosis: string | null,
     planOfAction: string[],
     nextVisitAt: Date | null,
@@ -117,16 +113,13 @@ async function syncPatientRecord(
   await examinationRepository.syncPatient(
     examination.patientId,
     {
-      ohisScore: examination.ohisScore,
-      debrisIndex: examination.debrisIndex,
       calculusIndex: examination.calculusIndex,
-      ohisCategory: examination.ohisCategory,
       lastVisitAt: examination.examDate,
       nextVisitAt: examination.nextVisitAt,
       nextVisitClinician: examination.nextVisitAt ? examination.examinerName : null,
       controlTitle: examination.nextVisitAt ? 'Kontrol Hasil Pemeriksaan' : null,
       controlNote: examination.nextVisitNote?.slice(0, 120) ?? null,
-      controlPriority: examination.ohisCategory === 'buruk' ? 'urgent' : 'normal',
+      controlPriority: calculusCategoryOf(examination.calculusIndex) === 'berat' ? 'urgent' : 'normal',
     },
     client,
   )
@@ -137,7 +130,7 @@ async function syncPatientRecord(
       visitDate: examination.examDate,
       title: examination.scaling ? 'Pemeriksaan & Scaling Gigi' : 'Pemeriksaan Gigi & Mulut',
       clinicianName: examination.examinerName,
-      ohisScore: examination.ohisScore,
+      calculusIndex: examination.calculusIndex,
       note: buildVisitNote(examination.hygieneDiagnosis, examination.planOfAction, examination.scaling),
     },
     client,
@@ -147,8 +140,6 @@ async function syncPatientRecord(
     {
       patientId: examination.patientId,
       programName: DEFAULT_MONITORING_PROGRAM,
-      baselineOhisScore: examination.ohisScore,
-      baselineDebrisIndex: examination.debrisIndex,
       baselineCalculusIndex: examination.calculusIndex,
       scheduledVisitAt: monitoringScheduleOf(examination.nextVisitAt),
       scheduledVisitNote: examination.nextVisitAt ? 'Kontrol hasil pemeriksaan' : null,
@@ -186,7 +177,7 @@ function buildWhere(query: ExaminationListQuery): Prisma.ExaminationWhereInput {
   const and: Prisma.ExaminationWhereInput[] = []
   if (query.patientId) where.patientId = query.patientId
   if (query.status !== 'all') where.status = query.status
-  if (query.ohis !== 'all') where.ohisCategory = query.ohis
+  if (query.ci !== 'all') where.calculusIndex = calculusBandRange(query.ci)
   if (query.examinerId) where.examinerId = query.examinerId
   // Lewat AND agar `status` lama tidak tertimpa klausa turunan `recordStatus`.
   if (query.recordStatus !== 'all') and.push(recordStatusWhere[query.recordStatus])
@@ -222,8 +213,15 @@ function mapListItem(item: ExaminationListRecord): ExaminationListItem {
     updatedAt: item.updatedAt.toISOString(),
     nextVisitAt: isoOf(item.nextVisitAt),
     patient: { ...item.patient, birthDate: item.patient.birthDate.toISOString() },
+    calculusCategory: calculusCategoryOf(item.calculusIndex),
     recordStatus: deriveRecordStatus(item),
   }
+}
+
+function withCalculusCategory<
+  T extends { calculusIndex: number },
+>(record: T): T & { calculusCategory: ReturnType<typeof calculusCategoryOf> } {
+  return { ...record, calculusCategory: calculusCategoryOf(record.calculusIndex) }
 }
 
 function roundPercent(value: number) {
@@ -247,10 +245,7 @@ async function resyncPatientSummary(patientId: string, client: Prisma.Transactio
     await examinationRepository.syncPatient(
       patientId,
       {
-        ohisScore: null,
-        debrisIndex: null,
         calculusIndex: null,
-        ohisCategory: null,
         lastVisitAt: null,
         nextVisitAt: null,
         nextVisitClinician: null,
@@ -266,16 +261,13 @@ async function resyncPatientSummary(patientId: string, client: Prisma.Transactio
   await examinationRepository.syncPatient(
     patientId,
     {
-      ohisScore: latest.ohisScore,
-      debrisIndex: latest.debrisIndex,
       calculusIndex: latest.calculusIndex,
-      ohisCategory: latest.ohisCategory,
       lastVisitAt: latest.examDate,
       nextVisitAt: latest.nextVisitAt,
       nextVisitClinician: latest.nextVisitAt ? latest.examinerName : null,
       controlTitle: latest.nextVisitAt ? 'Kontrol Hasil Pemeriksaan' : null,
       controlNote: latest.nextVisitNote?.slice(0, 120) ?? null,
-      controlPriority: latest.ohisCategory === 'buruk' ? 'urgent' : 'normal',
+      controlPriority: calculusCategoryOf(latest.calculusIndex) === 'berat' ? 'urgent' : 'normal',
     },
     client,
   )
@@ -297,43 +289,43 @@ export const examinationService = {
 
   async stats(): Promise<ExaminationStatsDto> {
     const range = monthRange(currentPeriod())
-    const [grouped, newThisMonth] = await Promise.all([
-      examinationRepository.archiveGroupStats(),
+    const [counts, aggregate, newThisMonth] = await Promise.all([
+      Promise.all(
+        calculusBands.map(band =>
+          examinationRepository.countFinalByCalculus(calculusBandRange(band.category))),
+      ),
+      examinationRepository.aggregateFinalCalculus(),
       range
         ? examinationRepository.archiveCountInMonth(range.gte, range.lt)
         : Promise.resolve(0),
     ])
 
-    const countOf = (category: OhisCategory) =>
-      grouped.find(row => row.ohisCategory === category)?._count._all ?? 0
-    const totalRecords = grouped.reduce((sum, row) => sum + row._count._all, 0)
-    const scoreSum = grouped.reduce(
-      (sum, row) => sum + (row._avg.ohisScore ?? 0) * row._count._all,
-      0,
-    )
-    const averageOhisScore = totalRecords === 0 ? 0 : roundScore(scoreSum / totalRecords)
+    const totalRecords = aggregate._count._all
+    const averageCalculusIndex = roundScore(aggregate._avg.calculusIndex ?? 0)
 
     return {
       totalRecords,
       newThisMonth,
-      averageOhisScore,
-      averageOhisCategory: ohisCategoryOf(averageOhisScore),
-      distribution: ohisBands.map(band => ({
+      averageCalculusIndex,
+      averageCalculusCategory: calculusCategoryOf(averageCalculusIndex),
+      distribution: calculusBands.map((band, index) => ({
         key: band.category,
         label: band.label,
-        count: countOf(band.category),
+        count: counts[index] ?? 0,
         percent:
-          totalRecords === 0 ? 0 : roundPercent((countOf(band.category) / totalRecords) * 100),
+          totalRecords === 0 ? 0 : roundPercent(((counts[index] ?? 0) / totalRecords) * 100),
       })),
     }
   },
 
-  getById(id: string) {
-    return examinationRepository.findDetail(id)
+  async getById(id: string) {
+    const detail = await examinationRepository.findDetail(id)
+    return detail ? withCalculusCategory(detail) : null
   },
 
-  getLatestByPatient(patientId: string) {
-    return examinationRepository.findLatestByPatientId(patientId)
+  async getLatestByPatient(patientId: string) {
+    const detail = await examinationRepository.findLatestByPatientId(patientId)
+    return detail ? withCalculusCategory(detail) : null
   },
 
   async create(input: CreateExaminationInput) {
@@ -389,7 +381,7 @@ export const examinationService = {
           client,
         )
       }
-      return created
+      return withCalculusCategory(created)
     })
   },
 
@@ -401,7 +393,6 @@ export const examinationService = {
     const indexScores = input.indexScores ?? existing.indexScores.map(row => ({
       fdiNumber: row.fdiNumber,
       surface: row.surface,
-      debrisValue: row.debrisValue,
       calculusValue: row.calculusValue,
     }))
 
@@ -488,7 +479,7 @@ export const examinationService = {
           client,
         )
       }
-      return { ...updated, nextVisitAt, nextVisitNote }
+      return { ...withCalculusCategory(updated), nextVisitAt, nextVisitNote }
     })
   },
 

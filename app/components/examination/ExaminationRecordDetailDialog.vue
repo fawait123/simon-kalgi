@@ -2,12 +2,13 @@
 import type { ExaminationDetailDto, ExaminationListItem } from '~~/shared/types/examination'
 import { Loader2, Printer, Smile, X } from 'lucide-vue-next'
 import {
+  calculusBands,
   formatScore,
-  ohisBands,
+  planOfActionLabel,
   scalingTypeLabel,
   surfaceLabel,
 } from '~~/shared/types/examination'
-import { ohisBadgeClass, ohisCategoryLabel } from '~~/shared/types/patient'
+import { calculusBadgeClass, calculusCategoryLabel } from '~~/shared/types/patient'
 import { useExaminationLoader } from '~/composables/queries/useExaminationQueries'
 import { calcAge, formatDateId } from '~/lib/format'
 
@@ -50,7 +51,7 @@ watch(
 )
 
 const bandOf = computed(() =>
-  ohisBands.find(band => band.category === detail.value?.ohisCategory),
+  calculusBands.find(band => band.category === detail.value?.calculusCategory),
 )
 </script>
 
@@ -116,28 +117,25 @@ v-else-if="loadError"
         <template v-else>
           <div class="flex flex-col gap-space-md">
             <div class="grid grid-cols-1 gap-space-sm sm:grid-cols-3">
-              <div class="flex flex-col gap-1 rounded-lg bg-bg-canvas p-space-md">
-                <span class="font-caption text-caption uppercase tracking-wider text-text-muted">Debris Index
-                  (DI-S)</span>
-                <span class="font-metric-display text-metric-display font-bold text-text-primary">{{
-                  formatScore(detail.debrisIndex) }}</span>
-              </div>
-              <div class="flex flex-col gap-1 rounded-lg bg-bg-canvas p-space-md">
-                <span class="font-caption text-caption uppercase tracking-wider text-text-muted">Calculus Index
+              <div class="flex flex-col gap-1 rounded-lg border border-primary/20 bg-primary-surface/60 p-space-md sm:col-span-2">
+                <span class="font-caption text-caption uppercase tracking-wider text-text-muted">Skor Calculus Index
                   (CI-S)</span>
-                <span class="font-metric-display text-metric-display font-bold text-text-primary">{{
-                  formatScore(detail.calculusIndex) }}</span>
+                <div class="flex items-end gap-3">
+                  <span class="font-metric-display text-metric-display font-bold" :class="bandOf?.textClass">{{
+                    formatScore(detail.calculusIndex) }}</span>
+                  <span
+class="mb-1 w-fit rounded border px-2 py-0.5 font-label-sm text-label-sm font-semibold"
+                    :class="calculusBadgeClass[detail.calculusCategory]">
+                    {{ calculusCategoryLabel[detail.calculusCategory] }}
+                  </span>
+                </div>
+                <span class="font-caption text-caption text-text-muted">Rata-rata 6 gigi indeks · skala 0–3</span>
               </div>
-              <div class="flex flex-col gap-1 rounded-lg border border-primary/20 bg-primary-surface/60 p-space-md">
-                <span class="font-caption text-caption uppercase tracking-wider text-text-muted">Skor OHI-S (DI-S +
-                  CI-S)</span>
-                <span class="font-metric-display text-metric-display font-bold" :class="bandOf?.textClass">{{
-                  formatScore(detail.ohisScore) }}</span>
-                <span
-class="w-fit rounded border px-2 py-0.5 font-label-sm text-label-sm font-semibold"
-                  :class="ohisBadgeClass[detail.ohisCategory]">
-                  {{ ohisCategoryLabel[detail.ohisCategory] }}
-                </span>
+              <div class="flex flex-col gap-1 rounded-lg bg-bg-canvas p-space-md">
+                <span class="font-caption text-caption uppercase tracking-wider text-text-muted">Gigi Dinilai</span>
+                <span class="font-metric-display text-metric-display font-bold text-text-primary">{{
+                  detail.indexScores.length }}</span>
+                <span class="font-caption text-caption text-text-muted">Gigi indeks standar</span>
               </div>
             </div>
 
@@ -153,9 +151,6 @@ class="w-fit rounded border px-2 py-0.5 font-label-sm text-label-sm font-semibol
                         Permukaan</TableHead>
                       <TableHead
                         class="text-center font-table-header text-table-header uppercase tracking-wider text-text-muted">
-                        Debris</TableHead>
-                      <TableHead
-                        class="text-center font-table-header text-table-header uppercase tracking-wider text-text-muted">
                         Kalkulus</TableHead>
                     </TableRow>
                   </TableHeader>
@@ -163,11 +158,10 @@ class="w-fit rounded border px-2 py-0.5 font-label-sm text-label-sm font-semibol
                     <TableRow v-for="score in detail.indexScores" :key="score.id" class="border-border-subtle">
                       <TableCell class="font-semibold text-text-primary">{{ score.fdiNumber }}</TableCell>
                       <TableCell class="text-text-secondary">{{ surfaceLabel[score.surface] }}</TableCell>
-                      <TableCell class="text-center font-mono text-text-primary">{{ score.debrisValue }}</TableCell>
                       <TableCell class="text-center font-mono text-text-primary">{{ score.calculusValue }}</TableCell>
                     </TableRow>
                     <TableRow v-if="detail.indexScores.length === 0" class="border-border-subtle">
-                      <TableCell colspan="4" class="py-space-lg text-center font-body-sm text-text-secondary">
+                      <TableCell colspan="3" class="py-space-lg text-center font-body-sm text-text-secondary">
                         Tidak ada skor indeks tersimpan pada rekaman ini.
                       </TableCell>
                     </TableRow>
@@ -175,7 +169,7 @@ class="w-fit rounded border px-2 py-0.5 font-label-sm text-label-sm font-semibol
                 </Table>
               </div>
               <p class="font-caption text-caption text-text-muted">
-                Skala 0 bersih hingga 3 deposit berat, dinilai pada 6 gigi indeks satu permukaan tiap gigi.
+                Skala 0 bebas kalkulus hingga 3 kalkulus berat, dinilai pada 6 gigi indeks satu permukaan tiap gigi.
               </p>
             </div>
 
@@ -199,7 +193,7 @@ class="w-fit rounded border px-2 py-0.5 font-label-sm text-label-sm font-semibol
                 <dt class="font-caption text-caption uppercase tracking-wider text-text-muted">Rencana Tindakan</dt>
                 <dd class="font-body-sm text-body-sm text-text-primary">
                   <ul v-if="detail.planOfAction.length" class="list-disc space-y-0.5 pl-5 marker:text-text-muted">
-                    <li v-for="(plan, index) in detail.planOfAction" :key="index">{{ plan }}</li>
+                    <li v-for="(plan, index) in detail.planOfAction" :key="index">{{ planOfActionLabel(plan) }}</li>
                   </ul>
                   <span v-else>{{ detail.prescriptionNote ?? 'Tidak ada rencana tindakan tercatat.' }}</span>
                 </dd>

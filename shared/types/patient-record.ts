@@ -1,14 +1,17 @@
-import type { OhisCategory } from '@prisma/client'
+import type { ScalingType } from '~~/shared/schemas/examination.schema'
+import type { CalculusCategory } from '~~/shared/schemas/patient.schema'
 
 /** Ringkas satu kunjungan pada daftar riwayat; detail lengkapnya memakai `ExaminationDetailDto`. */
 export interface PatientExamSessionDto {
   id: string
   examDate: string
   examinerName: string
-  ohisScore: number
-  ohisCategory: OhisCategory
+  calculusIndex: number
+  calculusCategory: CalculusCategory
   chiefComplaint: string
   nextVisitAt: string | null
+  scalingType: ScalingType | null
+  scalingQuadrants: string | null
 }
 
 export interface PatientExamSessionListDto {

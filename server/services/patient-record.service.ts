@@ -2,6 +2,7 @@ import type { PatientExamSessionDto, PatientExamSessionListDto } from '~~/shared
 import type { PatientExamSessionRow } from '~~/server/repositories/patient-record.repository'
 import { patientRecordRepository } from '~~/server/repositories/patient-record.repository'
 import { createApiError } from '~~/server/utils/errors'
+import { calculusCategoryOf } from '~~/shared/types/examination'
 
 function isoOf(date: Date | null) {
   return date ? date.toISOString() : null
@@ -9,9 +10,15 @@ function isoOf(date: Date | null) {
 
 function toSessionDto(row: PatientExamSessionRow): PatientExamSessionDto {
   return {
-    ...row,
+    id: row.id,
     examDate: row.examDate.toISOString(),
+    examinerName: row.examinerName,
+    calculusIndex: row.calculusIndex,
+    calculusCategory: calculusCategoryOf(row.calculusIndex),
+    chiefComplaint: row.chiefComplaint,
     nextVisitAt: isoOf(row.nextVisitAt),
+    scalingType: row.scalingRecord?.scalingType ?? null,
+    scalingQuadrants: row.scalingRecord?.quadrants ?? null,
   }
 }
 
@@ -33,6 +40,6 @@ export const patientRecordService = {
     const row = await patientRecordRepository.findOwnedDetail(examinationId, patientId)
     if (!row)
       throw createApiError(404, 'Pemeriksaan tidak ditemukan pada rekam medis Anda.')
-    return row
+    return { ...row, calculusCategory: calculusCategoryOf(row.calculusIndex) }
   },
 }

@@ -1,5 +1,5 @@
-import type { OhisCategory } from '@prisma/client'
 import type { CareTaskSession, WibDateKey } from '~~/shared/schemas/patient-care.schema'
+import type { CalculusCategory } from '~~/shared/schemas/patient.schema'
 
 export type CareTaskStatus = 'selesai' | 'belum' | 'menunggu' | 'terlewat' | 'terjadwal'
 export type CareHeatLevel = 'full' | 'mid' | 'low' | 'none'
@@ -9,7 +9,7 @@ export type CareSessionFilter = CareTaskSession | 'all'
 export const careTaskSessionOrder: readonly CareTaskSession[] = ['pagi', 'siang', 'malam']
 
 export const COMPLIANCE_TARGET_PERCENT = 80
-export const OHIS_TARGET_MAX = 1.2
+export const CALCULUS_TARGET_MAX = 0.6
 export const STREAK_BONUS_DAYS = 7
 export const CARE_HEAT_WINDOW_DAYS = 28
 
@@ -70,9 +70,9 @@ export interface CareStreakMetricDto {
   bonusActive: boolean
 }
 
-export interface CareOhisMetricDto {
+export interface CareCalculusMetricDto {
   current: number | null
-  category: OhisCategory | null
+  category: CalculusCategory | null
   baseline: number | null
   delta: number | null
   targetMax: number
@@ -83,7 +83,7 @@ export interface CareMetricsDto {
   weekly: CareWeeklyMetricDto
   today: CareTodayMetricDto
   streak: CareStreakMetricDto
-  ohis: CareOhisMetricDto
+  calculus: CareCalculusMetricDto
 }
 
 export interface CareDoctorNoteDto {

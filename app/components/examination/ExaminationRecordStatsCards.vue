@@ -1,56 +1,50 @@
 <script setup lang="ts">
-import type { OhisCategory } from '@prisma/client'
+import type { CalculusCategory } from '~~/shared/schemas/patient.schema'
 import type { ExaminationStatsDto } from '~~/shared/types/examination'
-import { AlertTriangle, FileText, Meh, Smile } from 'lucide-vue-next'
+import { AlertTriangle, FileText, ShieldCheck, ShieldQuestion, Smile } from 'lucide-vue-next'
+import { calculusBands } from '~~/shared/types/examination'
+import { calculusCategoryLabel } from '~~/shared/types/patient'
 
 const props = defineProps<{
   stats?: ExaminationStatsDto | null
   isPending?: boolean
 }>()
 
-const cards = [
-  {
-    key: 'baik' as OhisCategory,
-    title: 'Terkontrol (OHI-S Baik 0.0 - 1.2)',
-    icon: Smile,
-    hint: 'Kondisi Prima',
-    tone: 'success' as const,
-  },
-  {
-    key: 'sedang' as OhisCategory,
-    title: 'Monitoring (OHI-S Sedang 1.3 - 3.0)',
-    icon: Meh,
-    hint: 'Follow-up Terjadwal',
-    tone: 'warning' as const,
-  },
-  {
-    key: 'buruk' as OhisCategory,
-    title: 'Perlu Tindakan (OHI-S Buruk 3.1 - 6.0)',
-    icon: AlertTriangle,
-    hint: 'Antre Scaling / Perawatan',
-    tone: 'danger' as const,
-  },
-]
+const iconOf = {
+  bebas: ShieldCheck,
+  ringan: Smile,
+  sedang: ShieldQuestion,
+  berat: AlertTriangle,
+} satisfies Record<CalculusCategory, typeof Smile>
 
-const toneClass = {
-  success: { chip: 'bg-status-success-bg text-status-success', text: 'text-status-success' },
-  warning: { chip: 'bg-status-warning-bg text-status-warning', text: 'text-status-warning' },
-  danger: { chip: 'bg-status-danger-bg text-status-danger', text: 'text-status-danger' },
-}
+const toneOf = {
+  bebas: { chip: 'bg-status-success-bg text-status-success', text: 'text-status-success' },
+  ringan: { chip: 'bg-status-info-bg text-status-info', text: 'text-status-info' },
+  sedang: { chip: 'bg-status-warning-bg text-status-warning', text: 'text-status-warning' },
+  berat: { chip: 'bg-status-danger-bg text-status-danger', text: 'text-status-danger' },
+} satisfies Record<CalculusCategory, { chip: string, text: string }>
 
-const segmentOf = (category: OhisCategory) =>
+const cards = calculusBands.map(band => ({
+  key: band.category,
+  title: `CI-S ${calculusCategoryLabel[band.category]}`,
+  range: band.label,
+  tone: toneOf[band.category],
+  icon: iconOf[band.category],
+}))
+
+const segmentOf = (category: CalculusCategory) =>
   props.stats?.distribution.find(segment => segment.key === category)
 
-const percentText = (category: OhisCategory) => {
+const percentText = (category: CalculusCategory) => {
   const segment = segmentOf(category)
   return segment ? `${segment.percent}% dari total` : 'Belum ada data'
 }
 </script>
 
 <template>
-  <div class="grid grid-cols-1 gap-space-md sm:grid-cols-2 lg:grid-cols-4">
+  <div class="grid grid-cols-1 gap-space-md sm:grid-cols-2 lg:grid-cols-5">
     <template v-if="isPending || !stats">
-      <div v-for="card in 4" :key="card" class="flex flex-col gap-2 rounded-xl bg-surface-card p-space-md shadow-sm">
+      <div v-for="card in 5" :key="card" class="flex flex-col gap-2 rounded-xl bg-surface-card p-space-md shadow-sm">
         <Skeleton class="h-3 w-40" />
         <Skeleton class="h-8 w-16" />
         <Skeleton class="h-3 w-28" />
@@ -84,12 +78,12 @@ const percentText = (category: OhisCategory) => {
       >
         <div class="flex items-center justify-between gap-2">
           <span class="font-label-md text-label-md text-text-muted">{{ card.title }}</span>
-          <span class="flex size-8 items-center justify-center rounded-full" :class="toneClass[card.tone].chip">
+          <span class="flex size-8 items-center justify-center rounded-full" :class="card.tone.chip">
             <component :is="card.icon" class="size-[18px]" aria-hidden="true" />
           </span>
         </div>
         <p class="flex items-baseline gap-2">
-          <span class="font-metric-display text-metric-display" :class="toneClass[card.tone].text">
+          <span class="font-metric-display text-metric-display" :class="card.tone.text">
             {{ segmentOf(card.key)?.count ?? 0 }}
           </span>
           <span class="font-caption text-caption text-text-muted">Rekam</span>
@@ -97,11 +91,11 @@ const percentText = (category: OhisCategory) => {
         <div class="flex items-center justify-between gap-2">
           <span
             class="rounded px-1.5 py-0.5 font-label-sm text-label-sm font-semibold"
-            :class="toneClass[card.tone].chip"
+            :class="card.tone.chip"
           >
             {{ percentText(card.key) }}
           </span>
-          <span class="font-caption text-caption" :class="toneClass[card.tone].text">{{ card.hint }}</span>
+          <span class="font-caption text-caption text-text-muted">{{ card.range }}</span>
         </div>
       </div>
     </template>

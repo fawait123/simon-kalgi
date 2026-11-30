@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import type { OhisCategory } from '@prisma/client'
+import type { CalculusCategory } from '~~/shared/schemas/patient.schema'
 import type { PatientExamSessionDto } from '~~/shared/types/patient-record'
-import { ohisCategoryLabel } from '~~/shared/types/patient'
-import { OHIS_TARGET_MAX } from '~~/shared/types/care'
+import { CALCULUS_TARGET_MAX } from '~~/shared/types/care'
+import { calculusCategoryLabel } from '~~/shared/types/patient'
 import { formatShortDateId } from '~/lib/format'
 import { Info, TrendingUp } from 'lucide-vue-next'
 
@@ -18,22 +18,26 @@ interface TrendNode {
   isCurrent?: boolean
 }
 
+const CALCULUS_SCALE_MAX = 3
+
 const props = defineProps<{
   /** Sesi urut turun seperti DTO server (terbaru di depan). */
   sessions: PatientExamSessionDto[]
   targetDate: string | null
 }>()
 
-const chipClassByCategory: Record<OhisCategory, string> = {
-  baik: 'bg-status-success-bg text-status-success',
+const chipClassByCategory: Record<CalculusCategory, string> = {
+  bebas: 'bg-status-success-bg text-status-success',
+  ringan: 'bg-status-info-bg text-status-info',
   sedang: 'bg-status-warning-bg text-status-warning',
-  buruk: 'bg-status-danger-bg text-status-danger',
+  berat: 'bg-status-danger-bg text-status-danger',
 }
 
-const fillByCategory: Record<OhisCategory, string> = {
-  baik: 'fill-status-success',
+const fillByCategory: Record<CalculusCategory, string> = {
+  bebas: 'fill-status-success',
+  ringan: 'fill-status-info',
   sedang: 'fill-status-warning',
-  buruk: 'fill-status-danger',
+  berat: 'fill-status-danger',
 }
 
 const ascending = computed(() => [...props.sessions].reverse())
@@ -44,11 +48,11 @@ const nodes = computed<TrendNode[]>(() => {
     key: session.id,
     visitLabel: `Kunjungan ${index + 1}${visits.length > 1 && index === visits.length - 1 ? ' (Terbaru)' : index === 0 ? ' (Awal)' : ''}`,
     dateLabel: formatShortDateId(session.examDate),
-    scoreText: session.ohisScore.toFixed(2),
-    note: ohisCategoryLabel[session.ohisCategory],
-    chipClass: chipClassByCategory[session.ohisCategory],
-    dotFill: fillByCategory[session.ohisCategory],
-    score: session.ohisScore,
+    scoreText: session.calculusIndex.toFixed(2),
+    note: calculusCategoryLabel[session.calculusCategory],
+    chipClass: chipClassByCategory[session.calculusCategory],
+    dotFill: fillByCategory[session.calculusCategory],
+    score: session.calculusIndex,
     isCurrent: visits.length > 1 && index === visits.length - 1,
   }))
 
@@ -57,9 +61,9 @@ const nodes = computed<TrendNode[]>(() => {
     const last = visits[visits.length - 1]
     const latest = list[list.length - 1]
     if (first && last && latest) {
-      const delta = last.ohisScore - first.ohisScore
+      const delta = last.calculusIndex - first.calculusIndex
       latest.note = delta <= 0
-        ? `Turun ${delta.toFixed(2)} poin sejak awal`
+        ? `Turun ${Math.abs(delta).toFixed(2)} poin sejak awal`
         : `Naik +${delta.toFixed(2)} poin sejak awal`
     }
   }
@@ -69,11 +73,11 @@ const nodes = computed<TrendNode[]>(() => {
       key: 'target',
       visitLabel: 'Kunjungan Berikutnya (Target)',
       dateLabel: formatShortDateId(props.targetDate),
-      scoreText: `< ${OHIS_TARGET_MAX.toFixed(2)}`,
-      note: 'Target Bersih Radang',
+      scoreText: `< ${CALCULUS_TARGET_MAX.toFixed(2)}`,
+      note: 'Target Bebas Kalkulus',
       chipClass: 'bg-status-success-bg text-status-success',
       dotFill: 'fill-status-success',
-      score: OHIS_TARGET_MAX,
+      score: CALCULUS_TARGET_MAX,
     })
   }
   return list
@@ -83,7 +87,7 @@ const nodes = computed<TrendNode[]>(() => {
 function pointOf(index: number, total: number, score: number) {
   return {
     cx: 300 * ((index + 0.5) / total),
-    cy: 8 + ((6 - Math.min(6, score)) / 6) * 34,
+    cy: 8 + ((CALCULUS_SCALE_MAX - Math.min(CALCULUS_SCALE_MAX, score)) / CALCULUS_SCALE_MAX) * 34,
   }
 }
 
@@ -120,7 +124,7 @@ const nodePositions = computed(() => {
             Grafik Perjalanan Klinis
           </span>
           <h2 class="font-headline-md text-headline-md text-text-primary">
-            Tren Indeks Kebersihan Mulut (OHI-S)
+            Tren Kalkulus (CI-S)
           </h2>
         </div>
       </div>
@@ -129,14 +133,14 @@ const nodePositions = computed(() => {
           <span class="size-3 rounded-full bg-primary-container" aria-hidden="true" /> Skor Pemeriksaan
         </span>
         <span class="flex items-center gap-1.5">
-          <span class="size-3 rounded-full bg-status-success" aria-hidden="true" /> Target Optimal (&lt;{{ OHIS_TARGET_MAX.toFixed(2) }})
+          <span class="size-3 rounded-full bg-status-success" aria-hidden="true" /> Target Optimal (&le;{{ CALCULUS_TARGET_MAX.toFixed(2) }})
         </span>
       </div>
     </div>
 
     <div v-if="nodes.length === 0" class="rounded-lg bg-bg-canvas p-space-lg text-center">
       <p class="font-body-md text-body-md text-text-secondary">
-        Tren OHI-S akan muncul setelah dokter memfinalisasi pemeriksaan pertama Anda.
+        Tren CI-S akan muncul setelah dokter memfinalisasi pemeriksaan pertama Anda.
       </p>
     </div>
 
@@ -168,7 +172,7 @@ const nodePositions = computed(() => {
           viewBox="0 0 300 50"
           preserveAspectRatio="none"
           role="img"
-          aria-label="Garis tren skor OHI-S antar kunjungan"
+          aria-label="Garis tren skor CI-S antar kunjungan"
         >
           <line x1="0" x2="300" y1="41" y2="41" stroke="#CBD5E1" stroke-width="1.5" stroke-dasharray="4 4" />
           <polyline
@@ -196,12 +200,13 @@ const nodePositions = computed(() => {
         <Info class="mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true" />
         <div class="flex flex-col gap-1">
           <h4 class="font-label-md text-label-md font-semibold text-text-primary">
-            Apa arti skor OHI-S bagi kesehatan gigi Anda?
+            Apa arti skor CI-S bagi kesehatan gigi Anda?
           </h4>
           <p class="font-caption text-caption leading-relaxed text-text-secondary">
-            OHI-S (Oral Hygiene Index Simplified) mengukur endapan plak dan karang gigi. Rentang
-            <strong>0 – 1.2</strong> tergolong Baik, <strong>1.3 – 3.0</strong> memerlukan perhatian
-            pembersihan rutin di rumah, dan <strong>&gt; 3.0</strong> membutuhkan tindakan pembersihan medis segera.
+            CI-S (Calculus Index Simplified) mengukur karang gigi pada 6 gigi indeks. Skor
+            <strong>0</strong> berarti bebas, <strong>0.01 – 0.60</strong> ringan,
+            <strong>0.61 – 1.80</strong> sedang, dan <strong>&gt; 1.80</strong> berat yang membutuhkan
+            pembersihan medis segera.
           </p>
         </div>
       </div>

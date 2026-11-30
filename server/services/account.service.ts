@@ -5,6 +5,7 @@ import type {
 import type { AccountStatsDto } from '~~/shared/types/account'
 import { compareSync, hashSync } from 'bcryptjs'
 import { accountStrStatus, dayDiffUtc, subtractUtcYears } from '~~/shared/types/account'
+import { CALCULUS_TARGET_MAX } from '~~/shared/types/care'
 import { examinationRepository } from '~~/server/repositories/examination.repository'
 import { healthWorkerRepository } from '~~/server/repositories/health-worker.repository'
 import { createApiError } from '~~/server/utils/errors'
@@ -105,8 +106,8 @@ export const accountService = {
         recent.filter(row => row.calculusIndex <= CALCULUS_RESOLVED_THRESHOLD).length,
         recent.length,
       ),
-      ohisControlledPercent: percent(
-        recent.filter(row => row.ohisCategory === 'baik').length,
+      calculusControlledPercent: percent(
+        recent.filter(row => row.calculusIndex <= CALCULUS_TARGET_MAX).length,
         recent.length,
       ),
       recentCaseCount: recent.length,

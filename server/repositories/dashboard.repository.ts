@@ -1,7 +1,6 @@
+import type { Prisma } from '@prisma/client'
 import { prisma } from '~~/server/utils/prisma'
-
-/** Indeks kalkulus Green & Vermillion mulai grade 2 dianggap "kalkulus berat". */
-export const heavyCalculusIndex = 2
+import { calculusBandRange } from '~~/shared/types/examination'
 
 export const dashboardRepository = {
   countPatients() {
@@ -16,8 +15,13 @@ export const dashboardRepository = {
     return prisma.patient.count({ where: { birthDate: { lte: cutoff } } })
   },
 
+  /** Opsi B: distinct pasien yang pernah punya CI > 0 pada pemeriksaan final. */
   countPatientsWithCalculus() {
-    return prisma.patient.count({ where: { calculusIndex: { gt: 0 } } })
+    return prisma.patient.count({
+      where: {
+        examinations: { some: { status: 'final', calculusIndex: { gt: 0 } } },
+      },
+    })
   },
 
   async countPatientsWithScaling() {
@@ -53,7 +57,7 @@ export const dashboardRepository = {
     return prisma.examination.count({
       where: {
         status: 'final',
-        calculusIndex: { gte: heavyCalculusIndex },
+        calculusIndex: calculusBandRange('berat'),
       },
     })
   },
@@ -66,12 +70,17 @@ export const dashboardRepository = {
     })
   },
 
-  groupFinalExaminationsByOhis() {
-    return prisma.examination.groupBy({
-      by: ['ohisCategory'],
+  countFinalByCalculus(range: Prisma.FloatFilter) {
+    return prisma.examination.count({
+      where: { status: 'final', calculusIndex: range },
+    })
+  },
+
+  aggregateFinalCalculus() {
+    return prisma.examination.aggregate({
       where: { status: 'final' },
       _count: { _all: true },
-      _avg: { ohisScore: true },
+      _avg: { calculusIndex: true },
     })
   },
 }

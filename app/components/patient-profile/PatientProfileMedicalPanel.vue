@@ -1,24 +1,21 @@
 <script setup lang="ts">
 import type { PatientProfileDto } from '~~/shared/types/patient-profile'
 import { AlertTriangle, Ban, HeartPulse, Info, Stethoscope } from 'lucide-vue-next'
+import { calculusCategoryLabel } from '~~/shared/types/patient'
 import { formatDateId } from '~/lib/format'
 
 const props = defineProps<{ profile: PatientProfileDto }>()
 
-const ohisLabel = computed(() => {
-  const score = props.profile.ohisScore
+const calculusLabel = computed(() => {
+  const score = props.profile.calculusIndex
   if (score === null) return null
   return score.toFixed(2)
 })
 
-const ohisCategoryLabel = computed(() => {
-  switch (props.profile.ohisCategory) {
-    case 'baik': return 'Baik'
-    case 'sedang': return 'Sedang'
-    case 'buruk': return 'Buruk'
-    default: return 'Belum terukur'
-  }
-})
+const calculusCategoryText = computed(() =>
+  props.profile.calculusCategory
+    ? calculusCategoryLabel[props.profile.calculusCategory]
+    : 'Belum terukur')
 
 const conditions = computed(() => [
   { label: 'Hipertensi', present: props.profile.hypertension },
@@ -81,10 +78,10 @@ const conditions = computed(() => [
 
     <div class="grid grid-cols-1 gap-space-sm sm:grid-cols-2">
       <div class="flex flex-col gap-1 rounded-lg border border-border-subtle bg-bg-canvas p-space-md">
-        <span class="font-caption text-caption text-text-muted">Skor OHI-S Terakhir</span>
+        <span class="font-caption text-caption text-text-muted">Skor Kalkulus Terakhir (CI-S)</span>
         <span class="font-headline-md text-headline-md text-text-primary">
-          {{ ohisLabel ?? '-' }}
-          <span class="font-body-sm text-body-sm font-normal text-text-secondary">({{ ohisCategoryLabel }})</span>
+          {{ calculusLabel ?? '-' }}
+          <span class="font-body-sm text-body-sm font-normal text-text-secondary">({{ calculusCategoryText }})</span>
         </span>
       </div>
       <div class="flex flex-col gap-1 rounded-lg border border-border-subtle bg-bg-canvas p-space-md">
