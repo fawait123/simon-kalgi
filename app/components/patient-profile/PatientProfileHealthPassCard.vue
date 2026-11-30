@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { PatientProfileDto } from '~~/shared/types/patient-profile'
-import { QrCode, Smile } from 'lucide-vue-next'
+import { QrCode } from 'lucide-vue-next'
 
 const props = defineProps<{ profile: PatientProfileDto }>()
 
@@ -12,11 +12,11 @@ const validityLabel = `Berlaku s/d 31 Des ${activeYear}`
   <section class="flex flex-col gap-space-md overflow-hidden rounded-xl bg-gradient-to-br from-primary to-primary/80 p-space-lg text-primary-foreground shadow-sm">
     <div class="flex items-start justify-between gap-space-sm">
       <div class="flex items-center gap-2.5">
-        <span class="flex size-9 items-center justify-center rounded-lg bg-white/15">
-          <Smile class="size-5" aria-hidden="true" />
+        <span class="flex size-9 items-center justify-center rounded-lg bg-white p-1">
+          <img src="/logo-icon-256.png" alt="" aria-hidden="true" class="size-full object-contain" >
         </span>
         <div class="flex flex-col">
-          <span class="font-headline-sm text-headline-sm font-bold leading-tight">DentaCare Pro</span>
+          <span class="font-headline-sm text-headline-sm font-bold leading-tight">SIMON KALGI</span>
           <span class="font-caption text-caption uppercase tracking-widest opacity-80">Digital Health Pass</span>
         </div>
       </div>

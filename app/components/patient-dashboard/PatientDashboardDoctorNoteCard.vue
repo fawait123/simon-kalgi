@@ -10,7 +10,7 @@ defineProps<{
 }>()
 
 const whatsappHref = computed(() => {
-  const text = 'Halo perawat klinik DentaCare Pro, saya ingin mengirim pertanyaan ke dokter penanggung jawab saya.'
+  const text = 'Halo perawat klinik SIMON KALGI, saya ingin mengirim pertanyaan ke dokter penanggung jawab saya.'
   return `${CLINIC_WHATSAPP_URL}?text=${encodeURIComponent(text)}`
 })
 </script>

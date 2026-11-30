@@ -66,7 +66,7 @@ export function printExaminationResume(exam: ExaminationDetailDto) {
   const html = `<!DOCTYPE html>
 <html lang="id"><head><meta charset="utf-8"><title>Rekam Medis ${esc(exam.patient.medicalRecordNo)}</title>
 <style>${STYLES}</style></head><body>
-  <h1>DentaCare Pro — Resume Pemeriksaan Gigi &amp; Mulut</h1>
+  <h1>SIMON KALGI — Resume Pemeriksaan Gigi &amp; Mulut</h1>
   <p class="sub">Dokumen tercetak pada ${esc(formatDateId(new Date()))} · Status: ${esc(exam.status)}</p>
 
   <h2>Identitas Pasien</h2>

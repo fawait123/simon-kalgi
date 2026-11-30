@@ -38,7 +38,7 @@ const canSaveActiveTab = computed(() => activeTab.value === 'personal' || active
         </h1>
         <p class="max-w-2xl font-body-md text-body-md text-text-secondary">
           Kelola informasi identitas pribadi, kontak darurat keluarga, serta ringkasan riwayat medis dasar Anda
-          untuk kelancaran administrasi dan tindakan klinis di DentaCare Pro.
+          untuk kelancaran administrasi dan tindakan klinis di SIMON KALGI.
         </p>
       </div>
       <Button v-if="profile" type="button" class="gap-1.5 rounded-lg font-label-md text-label-md"

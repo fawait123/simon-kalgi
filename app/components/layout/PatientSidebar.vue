@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Bell, GraduationCap, LayoutGrid, ListChecks, LogOut, Smile, Stethoscope, UserRound } from 'lucide-vue-next'
+import { Bell, GraduationCap, LayoutGrid, ListChecks, LogOut, Stethoscope, UserRound } from 'lucide-vue-next'
 import { isRouteAllowed } from '~~/shared/config/access'
 import { useLogoutMutation } from '~/composables/queries/useAuthQueries'
 import { usePatientNotificationStatsQuery } from '~/composables/queries/usePatientNotificationQueries'
@@ -34,12 +34,10 @@ const logoutMutation = useLogoutMutation()
     class="fixed left-0 top-0 z-50 flex h-full w-[250px] select-none flex-col justify-between border-r border-border-subtle bg-surface-card">
     <div class="flex flex-1 flex-col overflow-y-auto">
       <div class="flex h-16 items-center gap-space-sm border-b border-border-subtle px-space-md">
-        <span class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-          <Smile class="size-5" aria-hidden="true" />
-        </span>
+        <img src="/logo-icon-256.png" alt="" aria-hidden="true" class="size-9 shrink-0 object-contain" >
         <span class="flex min-w-0 flex-col">
-          <span class="truncate font-headline-sm text-headline-sm font-bold leading-tight text-text-primary">DentaCare
-            Pro</span>
+          <span class="truncate font-headline-sm text-headline-sm font-bold leading-tight text-text-primary">SIMON
+            KALGI</span>
           <span class="mt-0.5 w-fit rounded bg-primary-surface px-1.5 py-0.5 font-label-sm text-label-sm text-primary">
             Portal Pasien
           </span>

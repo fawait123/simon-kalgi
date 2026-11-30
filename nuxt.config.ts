@@ -22,8 +22,17 @@ export default defineNuxtConfig({
   },
   app: {
     head: {
-      title: 'DentaCare Pro — Sistem Monitoring Kesehatan Gigi dan Mulut',
+      title: 'SIMON KALGI — Sistem Monitoring Kesehatan Gigi dan Mulut',
       link: [
+        {
+          rel: 'icon',
+          type: 'image/png',
+          href: '/logo-icon-256.png',
+        },
+        {
+          rel: 'apple-touch-icon',
+          href: '/logo-icon-256.png',
+        },
         {
           rel: 'stylesheet',
           href: 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap',

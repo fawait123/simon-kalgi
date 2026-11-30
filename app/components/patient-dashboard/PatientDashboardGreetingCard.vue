@@ -46,8 +46,8 @@ const greeting = computed(() => {
 
 const whatsappHref = computed(() => {
   const message = props.hasSchedule
-    ? 'Halo klinik DentaCare Pro, saya ingin mengonfirmasi kehadiran untuk jadwal kontrol berikutnya.'
-    : 'Halo klinik DentaCare Pro, saya ingin bertanya mengenai jadwal kontrol saya.'
+    ? 'Halo klinik SIMON KALGI, saya ingin mengonfirmasi kehadiran untuk jadwal kontrol berikutnya.'
+    : 'Halo klinik SIMON KALGI, saya ingin bertanya mengenai jadwal kontrol saya.'
   return `${CLINIC_WHATSAPP_URL}?text=${encodeURIComponent(message)}`
 })
 </script>

@@ -2,7 +2,7 @@
   <footer class="w-full border-t border-border-subtle bg-surface-card px-4 py-3.5 text-center text-xs text-text-secondary sm:px-8">
     <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 sm:flex-row">
       <div class="flex items-center gap-2">
-        <span class="font-medium text-text-primary">DentaCare Pro</span>
+        <span class="font-medium text-text-primary">SIMON KALGI</span>
         <span aria-hidden="true">&bull;</span>
         <span>Prototype Sistem Informasi Akademik Kedokteran Gigi &copy; 2025</span>
       </div>

@@ -8,7 +8,7 @@ definePageMeta({ layout: false })
 const role = ref<LoginRole>('nakes')
 const config = computed(() => loginRoleConfigs[role.value])
 
-useHead({ title: 'Masuk — DentaCare Pro' })
+useHead({ title: 'Masuk — SIMON KALGI' })
 </script>
 
 <template>
@@ -29,7 +29,7 @@ useHead({ title: 'Masuk — DentaCare Pro' })
             </span>
 
             <h1 class="mb-2 font-headline-lg text-headline-lg font-bold tracking-tight text-text-primary">
-              Masuk ke Sistem DentaCare Pro
+              Masuk ke Sistem SIMON KALGI
             </h1>
             <p class="mb-6 text-sm leading-relaxed text-text-secondary">
               {{ config.description }}

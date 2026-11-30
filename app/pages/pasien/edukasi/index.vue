@@ -79,7 +79,7 @@ function openArticle(article: EducationArticleDto) {
             Edukasi Kesehatan Gigi
           </h1>
           <p class="max-w-3xl font-body-md text-body-md text-text-secondary">
-            Materi perawatan mandiri di rumah dari tim dokter gigi DentaCare Pro — teknik menyikat,
+            Materi perawatan mandiri di rumah dari tim dokter gigi SIMON KALGI — teknik menyikat,
             perawatan gusi, hingga panduan diet untuk gigi sensitif.
           </p>
         </div>

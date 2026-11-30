@@ -22,6 +22,8 @@
   },
   "dependencies": {
     "@lucide/vue": "^1.66.0",
+    "@neon/config": "^1.14.8",
+    "@neon/env": "^2.1.11",
     "@prisma/client": "6.19.3",
     "@tailwindcss/vite": "^4.3.3",
     "@tanstack/vue-query": "^5.105.1",

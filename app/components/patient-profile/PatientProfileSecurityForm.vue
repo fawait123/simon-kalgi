@@ -65,7 +65,7 @@ const onSubmit = handleSubmit(({ currentPassword, newPassword }) => {
         <div class="min-w-0">
           <h3 class="font-headline-sm text-headline-sm text-text-primary">Keamanan Akun Portal Pasien</h3>
           <p class="font-caption text-caption text-text-muted">
-            Kelola kata sandi untuk proteksi data rekam medis Anda di DentaCare Pro.
+            Kelola kata sandi untuk proteksi data rekam medis Anda di SIMON KALGI.
           </p>
         </div>
       </div>

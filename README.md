@@ -1,4 +1,4 @@
-# DentaCare Pro
+# SIMON KALGI
 
 Aplikasi manajemen klinik gigi berbasis Nuxt 3 — portal admin (kelola petugas, pasien, pemeriksaan, rekam medis, materi edukasi, monitoring) dan portal pasien (dashboard, checklist perawatan mandiri, rekam medis, edukasi kesehatan gigi).
 
